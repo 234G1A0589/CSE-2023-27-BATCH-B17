@@ -585,7 +585,7 @@ const PlacementReadiness = () => {
       link.href = url;
 
       link.download =
-        "CODEDEX_Placement_Readiness.csv";
+        "CodePulse_SRIT_Placement_Readiness.csv";
 
       document.body.appendChild(link);
 

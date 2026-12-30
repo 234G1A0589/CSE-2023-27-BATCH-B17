@@ -438,7 +438,7 @@ const ViewAssessments = () => {
 
       link.href = url;
 
-      link.download = "CODEDEX_Assessments.csv";
+      link.download = "CodePulse_SRIT_Assessments.csv";
 
       document.body.appendChild(link);
 

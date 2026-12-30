@@ -1,3 +1,4 @@
+import { useOutletContext } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 
 import { ToastContainer, toast } from "react-toastify";
@@ -27,10 +28,10 @@ import {
 
 // ================= DUMMY ADMIN PROFILE =================
 
-const initialProfile = {
+const sampleProfile = {
   adminId: "ADM001",
   fullName: "Administrator",
-  email: "admin@codedex.com",
+  email: "demo-admin@example.test",
   phone: "9876543210",
   role: "Administrator",
   status: "Active",
@@ -106,6 +107,15 @@ const passwordRequirements = [
 // ================= MAIN COMPONENT =================
 
 const AdminProfile = () => {
+  const user = useOutletContext();
+  const initialProfile = {
+    ...sampleProfile,
+    lastLogin: user.signed_in_at ? new Date(user.signed_in_at).toLocaleString("en-IN") : "—",
+    fullName: user.full_name,
+    email: user.email,
+    adminId: String(user.id),
+    createdAt: new Date(user.date_joined).toLocaleDateString("en-GB"),
+  };
 
   // ================= PROFILE STATES =================
 
@@ -595,7 +605,7 @@ const AdminProfile = () => {
 
             <FiShield size={19} />
 
-            CODEDEX Administrator
+            CodePulse SRIT Administrator
 
           </div>
 
@@ -1844,7 +1854,7 @@ const AdminProfile = () => {
               {[
                 {
                   title: "Successful Login",
-                  description: "Administrator logged into CODEDEX.",
+                  description: "Administrator logged into CodePulse SRIT.",
                   date: "01/12/2026 - 09:30 AM",
                   icon: FiCheckCircle,
                 },

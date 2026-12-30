@@ -1,3 +1,5 @@
+import useDashboard from "../useDashboard";
+import OverviewStatus from "../OverviewStatus";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -18,43 +20,51 @@ import {
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
+  const dashboard = useDashboard();
+  const { user, sample } = dashboard;
+  const summary = sample ? {
+    students: 0, faculty: 0, departments: 0, assessments: 0, pending_students: 0,
+    languages: 0, monthly: {}, activity: [],
+  } : dashboard.summary;
+  const monthly = summary?.monthly || {};
+  const peak = Math.max(0, ...Object.values(monthly));
 
   // ================= DASHBOARD STATISTICS =================
 
   const stats = [
     {
       title: "Total Students",
-      value: 0,
+      value: summary?.students ?? "—",
       icon: FiUsers,
       path: "/admin/students",
     },
     {
       title: "Total Faculty",
-      value: 0,
+      value: summary?.faculty ?? "—",
       icon: FiUserCheck,
       path: "/admin/faculty",
     },
     {
       title: "Total Departments",
-      value: 0,
+      value: summary?.departments ?? "—",
       icon: FiLayers,
       path: "/admin/departments",
     },
     {
       title: "Total Assessments",
-      value: 0,
+      value: summary?.assessments ?? "—",
       icon: FiClipboard,
       path: "/admin/assessments",
     },
     {
       title: "Pending Approvals",
-      value: 0,
+      value: summary?.pending_students ?? "—",
       icon: FiUserPlus,
-      path: "/admin/students",
+      path: "/admin/students?view=accounts",
     },
     {
       title: "Programming Languages",
-      value: "0 / 3",
+      value: summary ? summary.languages + " / 3" : "—",
       icon: FiCode,
       path: "/admin/languages",
     },
@@ -73,7 +83,7 @@ const AdminDashboard = () => {
       title: "Approve Students",
       description: "Review student registrations",
       icon: FiUserCheck,
-      path: "/admin/students",
+      path: "/admin/students?view=accounts",
     },
     {
       title: "Manage Departments",
@@ -123,7 +133,7 @@ const AdminDashboard = () => {
 
       {/* ================= BREADCRUMB ================= */}
 
-      <div className="mb-5 flex items-center gap-2 text-xs text-gray-500">
+      <div className="mb-5 flex flex-wrap items-center gap-2 text-xs text-gray-500">
 
         <span>Admin</span>
 
@@ -132,12 +142,13 @@ const AdminDashboard = () => {
         <span className="font-medium text-[#AD4719]">
           Dashboard
         </span>
+        <OverviewStatus dashboard={dashboard} />
 
       </div>
 
       {/* ================= HEADER ================= */}
 
-      <div className="mb-7 flex items-center justify-between gap-4">
+      <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
 
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-[#222222]">
@@ -145,7 +156,7 @@ const AdminDashboard = () => {
           </h1>
 
           <p className="mt-2 text-sm text-gray-500">
-            Welcome back, Administrator.
+            Welcome back, {sample ? "Administrator" : user.full_name}.
           </p>
         </div>
 
@@ -181,7 +192,7 @@ const AdminDashboard = () => {
               hover:bg-[#913A15]
             "
           >
-            A
+            {sample ? "A" : user.full_name.charAt(0).toUpperCase()}
           </button>
 
         </div>
@@ -206,11 +217,11 @@ const AdminDashboard = () => {
               text-[#AD4719]
             "
           >
-            CODEDEX ADMIN PORTAL
+            CodePulse SRIT ADMIN PORTAL
           </p>
 
           <h2 className="text-3xl font-bold tracking-tight text-[#492716]">
-            Welcome to CODEDEX!
+            Welcome to CodePulse SRIT!
           </h2>
 
           <p className="mt-3 max-w-lg text-sm leading-7 text-[#886B5A]">
@@ -254,15 +265,8 @@ const AdminDashboard = () => {
       <section className="mb-8">
 
         <div className="mb-4">
-
-          <h2 className="text-lg font-semibold text-[#222222]">
-            Platform Overview
-          </h2>
-
-          <p className="mt-1 text-xs text-gray-500">
-            Monitor your platform statistics.
-          </p>
-
+          <h2 className="text-lg font-semibold text-[#222222]">Platform Overview</h2>
+          <p className="mt-1 text-xs text-gray-500">Monitor your platform statistics.</p>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -350,7 +354,7 @@ const AdminDashboard = () => {
                 px-3 py-2 text-xs text-gray-600
               "
             >
-              {new Date().getFullYear()}
+              {summary?.year ?? new Date().getFullYear()}
             </div>
 
           </div>
@@ -372,7 +376,7 @@ const AdminDashboard = () => {
 
             <div className="absolute inset-0 flex items-end justify-between gap-1">
 
-              {months.map((month) => (
+              {months.map((month, index) => (
                 <div
                   key={month}
                   className="
@@ -381,7 +385,10 @@ const AdminDashboard = () => {
                   "
                 >
 
-                  <div className="mb-3 h-[3px] w-3 rounded-full bg-[#AD4719] sm:w-5" />
+                  {monthly[index + 1] > 0 && <span className="mb-1 text-xs text-gray-600">{monthly[index + 1]}</span>}
+                  <div className="mb-3 w-3 rounded-md bg-[#AD4719] sm:w-5"
+                    title={month + " · " + (monthly[index + 1] || 0)}
+                    style={{ height: monthly[index + 1] ? Math.max(4, 176 * monthly[index + 1] / peak) : 3 }} />
 
                   <span className="text-[9px] text-gray-500 sm:text-[11px]">
                     {month}
@@ -392,13 +399,13 @@ const AdminDashboard = () => {
 
             </div>
 
-            <div className="absolute inset-0 flex items-center justify-center pb-7">
+            {summary && !peak && <div className="absolute inset-0 flex items-center justify-center pb-7">
 
               <p className="rounded-lg bg-white px-4 py-2 text-center text-xs text-gray-400">
                 No assessment data available yet.
               </p>
 
-            </div>
+            </div>}
 
           </div>
 
@@ -606,7 +613,15 @@ const AdminDashboard = () => {
 
             <tbody>
 
-              <tr>
+              {summary?.activity?.map(entry => (
+                <tr key={entry.id} className="border-t border-gray-100">
+                  <td className="px-5 py-4 capitalize">{entry.action}</td>
+                  <td className="px-5 py-4">{entry.user}</td>
+                  <td className="whitespace-nowrap px-5 py-4">{new Date(entry.date).toLocaleString("en-IN")}</td>
+                  <td className="px-5 py-4 text-green-700">Recorded</td>
+                </tr>
+              ))}
+              {summary && !summary.activity?.length && <tr>
 
                 <td colSpan={4} className="py-12 text-center">
 
@@ -633,7 +648,7 @@ const AdminDashboard = () => {
 
                 </td>
 
-              </tr>
+              </tr>}
 
             </tbody>
 
@@ -648,7 +663,7 @@ const AdminDashboard = () => {
       <footer className="mt-8 border-t border-gray-100 py-5">
 
         <p className="text-center text-xs text-gray-400">
-          © {new Date().getFullYear()} CODEDEX.
+          © {new Date().getFullYear()} CodePulse SRIT.
           All rights reserved.
         </p>
 

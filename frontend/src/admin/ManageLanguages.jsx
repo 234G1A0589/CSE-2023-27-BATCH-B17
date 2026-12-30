@@ -563,7 +563,7 @@ const ManageLanguages = () => {
           </h1>
 
           <p className="mt-2 text-sm text-gray-500">
-            Manage programming languages supported by CODEDEX.
+            Manage programming languages supported by CodePulse SRIT.
           </p>
 
         </div>
@@ -653,7 +653,7 @@ const ManageLanguages = () => {
           </h3>
 
           <p className="mt-1 text-xs leading-5 text-gray-600">
-            CODEDEX supports a maximum of three programming
+            CodePulse SRIT supports a maximum of three programming
             languages. You can manage their versions and
             availability for coding assessments.
           </p>

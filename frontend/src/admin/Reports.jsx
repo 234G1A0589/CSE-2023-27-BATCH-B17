@@ -415,7 +415,7 @@ const Reports = () => {
 
   // ================= GENERATE REPORT DATA =================
 
-  let reportData = [];
+  let reportData;
 
   if (selectedReport === "department") {
     reportData =
@@ -591,7 +591,7 @@ const Reports = () => {
 
       link.href = url;
 
-      link.download = `CODEDEX_${fileName}_Report.csv`;
+      link.download = `CodePulse_SRIT_${fileName}_Report.csv`;
 
       document.body.appendChild(link);
       link.click();

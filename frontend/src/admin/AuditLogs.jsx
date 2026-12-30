@@ -615,7 +615,7 @@ const AuditLogs = () => {
 
       link.href = url;
 
-      link.download = "CODEDEX_Audit_Logs.csv";
+      link.download = "CodePulse_SRIT_Audit_Logs.csv";
 
       document.body.appendChild(link);
 

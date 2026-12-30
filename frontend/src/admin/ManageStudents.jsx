@@ -1,3 +1,5 @@
+import { useSearchParams } from "react-router-dom";
+import StudentAccounts from "./StudentAccounts";
 import { useState } from "react";
 
 import { ToastContainer, toast } from "react-toastify";
@@ -136,6 +138,9 @@ const yearLabels = {
 // ================= MAIN COMPONENT =================
 
 const ManageStudents = () => {
+  const [params, setParams] = useSearchParams();
+  const sampleRoster = params.get("view") !== "accounts";
+  const setSampleRoster = sample => setParams(sample ? {} : { view: "accounts" }, { replace: true });
 
   // ================= STATES =================
 
@@ -726,7 +731,7 @@ const ManageStudents = () => {
 
         </div>
 
-        <button
+        {sampleRoster && <button
           type="button"
           onClick={() => {
             clearFilters();
@@ -748,10 +753,22 @@ const ManageStudents = () => {
             {pendingStudents}
           </span>
 
-        </button>
-
+        </button>}
       </div>
 
+      <div className="mb-6 inline-flex flex-wrap gap-1 rounded-xl bg-gray-100 p-1" role="group" aria-label="Student list">
+        {[false, true].map(sample => (
+          <button key={String(sample)} type="button" aria-pressed={sampleRoster === sample}
+            onClick={() => setSampleRoster(sample)}
+            className={"rounded-lg px-4 py-2 text-sm font-semibold " +
+              (sampleRoster === sample ? "bg-white text-[#AD4719] shadow-sm" : "text-gray-600")}>
+            {sample ? "Sample roster" : "Student accounts"}
+          </button>
+        ))}
+      </div>
+
+      {!sampleRoster ? <StudentAccounts /> : <>
+      <p className="mb-4 text-sm text-gray-500">Sample roster changes stay on this page.</p>
       {/* ================= STATISTICS CARDS ================= */}
 
       <div className="mb-7 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -2016,6 +2033,7 @@ const ManageStudents = () => {
 
       )}
 
+      </>}
     </div>
   );
 };

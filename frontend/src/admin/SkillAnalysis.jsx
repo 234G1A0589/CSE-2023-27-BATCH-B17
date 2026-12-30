@@ -439,7 +439,7 @@ const SkillAnalysis = () => {
       const link = document.createElement("a");
 
       link.href = url;
-      link.download = "CODEDEX_Skill_Analysis.csv";
+      link.download = "CodePulse_SRIT_Skill_Analysis.csv";
 
       document.body.appendChild(link);
       link.click();
