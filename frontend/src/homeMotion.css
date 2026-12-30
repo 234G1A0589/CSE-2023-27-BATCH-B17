@@ -1,0 +1,130 @@
+/* Use the browser's scrolling pipeline. This only smooths in-page navigation.
+   Wheel, touch, trackpad and keyboard input keep their native speed and momentum. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.codepulse-home) { scroll-behavior: smooth; }
+}
+
+.codepulse-home {
+  --enter: cubic-bezier(.2, .8, .22, 1);
+}
+
+.codepulse-home .page-loader {
+  visibility: hidden;
+  pointer-events: none;
+}
+.codepulse-home[data-auth-open="true"] .page-loader { animation: none; }
+.codepulse-home[data-auth-open="true"] .scroll-progress-button {
+  display: none;
+}
+
+/* Limit layout work to the section being animated. Avoid paint containment
+   on the tilted gallery so the preview edges can still extend past its box. */
+.codepulse-home :is(.hero-moving-gallery, .showcase-section, .features-section,
+    .learning-section, .dsa-section, .main-footer) {
+  contain: layout style;
+}
+
+.codepulse-home .moving-card {
+  contain: layout paint;
+}
+
+/* Pausing keeps each row at its current position, including the reverse row.
+   Hover and focus rules from Home.css still apply while the row is visible. */
+.home-observed .hero-moving-gallery:not(.home-in-view) .moving-track,
+.home-observed .dsa-marquee-container:not(.home-in-view) .dsa-marquee-track,
+.home-observed .premium-feature-viewport:not(.home-in-view) .premium-feature-track,
+.home-observed .premium-footer-brand-wrapper:not(.home-in-view) .footer-brand-track,
+.home-observed .premium-footer-cta:not(.home-in-view) .footer-pulse-dot,
+.home-observed .premium-footer-bottom:not(.home-in-view) .footer-status-dot,
+.codepulse-home[data-auth-open="true"] :is(.moving-track, .dsa-marquee-track, .premium-feature-track,
+    .footer-brand-track, .footer-pulse-dot, .footer-status-dot) {
+  animation-play-state: paused;
+}
+
+@keyframes cp-loader-out {
+  from { visibility: visible; transform: translateX(0); }
+  to { visibility: visible; transform: translateX(100%); }
+}
+@keyframes cp-rise {
+  from { opacity: 0; transform: translateY(20px); }
+}
+@keyframes cp-letter {
+  from { opacity: 0; transform: translate(-.14em, 90%) rotate(4deg); }
+}
+@keyframes cp-slide {
+  from { opacity: 0; translate: var(--from-x, -32px) 0; }
+}
+@keyframes cp-recede {
+  to { transform: translate(var(--exit-x), 80px) scale(.85); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* No retained transforms or permanent per-letter compositor layers. */
+  .codepulse-home[data-intro="true"] .page-loader {
+    animation: cp-loader-out 480ms cubic-bezier(.7, 0, .3, 1) 620ms backwards;
+  }
+  .codepulse-home[data-intro="true"] .loader-letter {
+    animation: cp-slide 300ms var(--enter) calc(24ms * var(--letter)) backwards;
+  }
+  .codepulse-home[data-intro="true"] .main-header {
+    animation: cp-rise 400ms var(--enter) 830ms backwards;
+  }
+  .codepulse-home[data-intro="true"] .hero-badge {
+    animation: cp-slide 420ms var(--enter) 940ms backwards;
+  }
+  .hero-text-row:nth-child(2) { --row: 120ms; }
+  .hero-text-row:nth-child(3) { --row: 235ms; }
+  .codepulse-home[data-intro="true"] .hero-scroll-heading .animated-letter {
+    animation: cp-letter 480ms var(--enter)
+      calc(980ms + var(--row, 0ms) + 12ms * var(--letter)) backwards;
+  }
+  .codepulse-home[data-intro="true"] .hero-description {
+    animation: cp-rise 430ms var(--enter) 1.3s backwards;
+  }
+  .codepulse-home[data-intro="true"] .hero-actions {
+    animation: cp-rise 430ms var(--enter) 1.42s backwards;
+  }
+  .hero-card-left { --exit-x: -350px; --from-x: -230px; }
+  .hero-card-right { --exit-x: 350px; --from-x: 230px; }
+  .codepulse-home[data-intro="true"] .hero-card .isometric-card {
+    animation: cp-slide 800ms var(--enter) 1.34s backwards;
+  }
+
+  /* Card entrance and scroll exit affect separate elements so they can't fight. */
+  @supports (animation-timeline: scroll(root block)) and (animation-range: 0px 650px) {
+    .codepulse-home .hero-card {
+      animation: cp-recede auto linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 650px;
+    }
+  }
+
+  /* Reveal once per viewport entry, with short overlaps so fast swipes stay readable. */
+  .home-in-view .scroll-heading,
+  .home-in-view .footer-eyebrow {
+    animation: cp-rise 360ms var(--enter) backwards;
+  }
+  .home-in-view .section-caption,
+  .home-in-view .dsa-label,
+  .home-in-view .primary-button,
+  .home-in-view .footer-start-button {
+    animation: cp-slide 420ms var(--enter) backwards;
+  }
+  .section-heading.home-in-view p,
+  .dsa-heading.home-in-view p,
+  .learning-content.home-in-view p,
+  .home-in-view .footer-description,
+  .premium-footer-bottom.home-in-view,
+  .home-in-view .premium-footer-column,
+  .showcase-card.home-in-view {
+    animation: cp-rise 420ms var(--enter) backwards;
+  }
+  .home-in-view .premium-footer-column:nth-child(2),
+  .showcase-card.home-in-view:nth-child(3n+2) { animation-delay: 45ms; }
+  .home-in-view .premium-footer-column:nth-child(3),
+  .showcase-card.home-in-view:nth-child(3n+3) { animation-delay: 90ms; }
+  .learning-preview.home-in-view {
+    --from-x: 38px;
+    animation: cp-slide 460ms var(--enter) backwards;
+  }
+}

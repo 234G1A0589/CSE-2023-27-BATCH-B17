@@ -7,7 +7,7 @@
   --border: rgba(255, 255, 255, 0.1);
 }
 
-.codedex-home {
+.codepulse-home {
   width: 100%;
   overflow: hidden;
   background: #111111;
@@ -309,7 +309,6 @@
 
 .hero-title-line {
   display: block;
-  will-change: transform;
 }
 
 .hero-description {
@@ -386,7 +385,6 @@
   width: 440px;
 
   pointer-events: none;
-  will-change: transform;
 }
 
 .hero-card-left {
@@ -622,7 +620,6 @@
 
   animation: moveLeftToRight 40s linear infinite;
 
-  will-change: transform;
 }
 
 .moving-group {
@@ -1576,7 +1573,6 @@
 
   stroke-linecap: round;
 
-  transition: stroke-dashoffset 0.08s linear;
 }
 
 /* Arrow Symbol */
@@ -1647,8 +1643,8 @@
   pointer-events: none;
 }
 
-.scroll-progress-button circle {
-  transition: stroke-dashoffset 0.1s linear;
+.scroll-progress-button {
+  contain: layout paint;
 }
 
 .scroll-arrow {
@@ -1935,7 +1931,6 @@
 
   width: max-content;
 
-  will-change: transform;
 }
 
 /* Repeated topic group */
@@ -2474,7 +2469,6 @@
   animation:
     featuresMoveRight 45s linear infinite;
 
-  will-change: transform;
 }
 
 /* Repeated card group */
@@ -2742,7 +2736,6 @@
 
   color: inherit;
 
-  will-change: transform, opacity;
 }
 
 /* Space between words */
@@ -2850,7 +2843,6 @@
 
   width: max-content;
 
-  will-change: transform;
 
   animation:
     premiumMoveRight 10s linear infinite;
@@ -3326,7 +3318,6 @@
 .premium-feature-heading .animated-letter {
   display: inline-block;
   color: #171717;
-  will-change: transform, opacity;
 }
 
 /* =========================================
@@ -3563,7 +3554,6 @@
 
   color: #ffffff;
 
-  will-change: transform, opacity;
 }
 
 /* Preserve word spacing */
@@ -3860,7 +3850,6 @@
 ========================================= */
 
 .hero-card {
-  will-change: transform, opacity;
 
   transform-origin: center center;
 
@@ -3950,7 +3939,7 @@
 }
 
 /* =========================================
-   PREMIUM CODEDEX FOOTER
+   PREMIUM CodePulse SRIT FOOTER
 ========================================= */
 
 .main-footer.premium-footer {
@@ -4432,40 +4421,14 @@
 }
 
 
-/* Gradient text shine */
-
-.premium-footer-brand .animated-letter {
-  color: transparent;
-
-  background: linear-gradient(
-    110deg,
-    #ffffff15,
-    #ffffff65,
-    #ffffff15
-  );
-
-  background-size: 250% 100%;
-
-  background-clip: text;
-
-  -webkit-background-clip: text;
-
-  animation: footerBrandShine
-    5s linear infinite;
+/* Slide the lettering through a single highlight. The gradient stays still
+   instead of repainting each letter's background every frame. */
+.premium-footer-brand-wrapper {
+  mask-image: linear-gradient(110deg, #0005, #000f 42%, #0007 75%, #0005);
 }
-
-@keyframes footerBrandShine {
-
-  from {
-    background-position: 250% 0;
-  }
-
-  to {
-    background-position: 0 0;
-  }
-
+.premium-footer-brand {
+  color: #ffffff65;
 }
-
 
 /* =========================================
    COPYRIGHT AND BOTTOM BAR
@@ -4629,14 +4592,13 @@
 @media (prefers-reduced-motion: reduce) {
 
   .footer-pulse-dot,
-  .footer-status-dot,
-  .premium-footer-brand .animated-letter {
+  .footer-status-dot {
     animation: none !important;
   }
 
 }
 /* =========================================
-   SEAMLESS INFINITE CODEDEX MOVEMENT
+   SEAMLESS INFINITE CodePulse SRIT MOVEMENT
 ========================================= */
 
 .premium-footer-brand-wrapper {
@@ -4659,11 +4621,10 @@
   padding: 0;
   margin: 0;
 
-  animation: codedexSeamlessMove 20s linear infinite;
+  animation: codepulseSeamlessMove 20s linear infinite;
 
   animation-play-state: running;
 
-  will-change: transform;
 }
 
 /* Identical repeated groups */
@@ -4700,7 +4661,7 @@
 
 /* Seamless left-to-right movement */
 
-@keyframes codedexSeamlessMove {
+@keyframes codepulseSeamlessMove {
 
   0% {
     transform: translate3d(-50%, 0, 0);
@@ -4745,4 +4706,14 @@
     display: none;
   }
 
+}
+/* CodePulse SRIT brand fit adjustments */
+.loader-logo { font-size: clamp(28px, 6vw, 104px); letter-spacing: -0.045em; padding: 0 12px; }
+.brand-logo { white-space: nowrap; font-size: clamp(20px, 2.3vw, 31px); letter-spacing: -1.4px; }
+.preview-animated-logo { white-space: nowrap; font-size: 11px; }
+.footer-brand-name { font-size: clamp(19px, 2.4vw, 27px); }
+.premium-footer-brand { font-size: clamp(34px, 12vw, 205px); }
+@media (max-width: 767px) {
+  .brand-logo { font-size: clamp(21px, 5.4vw, 28px); }
+  .premium-footer-brand { font-size: clamp(34px, 12vw, 120px); }
 }

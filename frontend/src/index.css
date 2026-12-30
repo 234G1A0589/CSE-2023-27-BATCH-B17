@@ -69,36 +69,36 @@ button {
 
   caret-color: white;
 }
-/* CODEDEX Sidebar Scrollbar */
+/* CodePulse SRIT Sidebar Scrollbar */
 
-/* ================= CODEDEX SCROLLBAR ================= */
+/* ================= CodePulse SRIT SCROLLBAR ================= */
 
-.codedex-sidebar-scroll {
+.codepulse-sidebar-scroll {
   scrollbar-width: thin;
   scrollbar-color: #e5e7eb transparent;
 }
 
-.codedex-sidebar-scroll::-webkit-scrollbar {
+.codepulse-sidebar-scroll::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
-.codedex-sidebar-scroll::-webkit-scrollbar-track {
+.codepulse-sidebar-scroll::-webkit-scrollbar-track {
   background: transparent;
 }
 
-.codedex-sidebar-scroll::-webkit-scrollbar-thumb {
+.codepulse-sidebar-scroll::-webkit-scrollbar-thumb {
   background: #e5e7eb;
   border-radius: 10px;
 }
 
-.codedex-sidebar-scroll::-webkit-scrollbar-thumb:hover {
+.codepulse-sidebar-scroll::-webkit-scrollbar-thumb:hover {
   background: #9ca3af;
 }
 
 /* Firefox and other browsers using standard scrollbar styling */
 
-.codedex-sidebar-scroll:hover {
+.codepulse-sidebar-scroll:hover {
   scrollbar-color: #9ca3af transparent;
 }
 /* ================= HIDE SCROLLBAR ================= */
@@ -110,4 +110,16 @@ button {
 
 .hide-scrollbar::-webkit-scrollbar {
   display: none;
+}
+/* Keep nested lists independent of the page behind them. */
+aside nav.codepulse-sidebar-scroll,
+.qt-dialog .codepulse-sidebar-scroll {
+  overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  main.codepulse-sidebar-scroll,
+  aside nav.codepulse-sidebar-scroll {
+    scroll-behavior: smooth;
+  }
 }

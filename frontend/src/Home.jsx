@@ -2,14 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 
 import AuthModal from "./AuthModal";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Lenis from "lenis";
-import "lenis/dist/lenis.css";
-
+import { useHomeMotion, useScrollProgress } from "./useHomeMotion";
 import "./Home.css";
-
-gsap.registerPlugin(ScrollTrigger);
+import "./homeMotion.css";
 
 const languages = [
   {
@@ -287,7 +282,7 @@ function CodingPreview({ item }) {
       <div className="preview-navbar">
 
         <strong className="preview-animated-logo">
-          <AnimatedText text="CODEDEX." />
+          CodePulse SRIT
         </strong>
 
         <div className="preview-nav-links">
@@ -416,14 +411,17 @@ function MovingCards({ reverse = false }) {
 /* =========================================
    HOME PAGE
 ========================================= */
-function ScrollProgress({ progress = 0, onScrollTop }) {
+function ScrollProgress() {
+  const button = useRef(null);
+  const ring = useRef(null);
+  useScrollProgress(button, ring);
   return (
     <button
       type="button"
       className="scroll-progress-button"
-      onClick={onScrollTop}
+      ref={button}
+      onClick={() => window.scrollTo({ top: 0, behavior: "auto" })}
       aria-label="Scroll to top"
-      title={`${Math.round(progress * 100)}%`}
     >
       <svg
         className="progress-ring"
@@ -451,7 +449,8 @@ function ScrollProgress({ progress = 0, onScrollTop }) {
           strokeWidth="2.5"
           pathLength="100"
           strokeDasharray="100"
-          strokeDashoffset={100 - progress * 100}
+          ref={ring}
+          strokeDashoffset="100"
           strokeLinecap="round"
         />
       </svg>
@@ -551,1388 +550,70 @@ function DSATopics() {
 /* =========================================
    LETTER BY LETTER ANIMATION COMPONENT
 ========================================= */
-/* =========================================
-   PREVIEW NAVBAR LOGO ANIMATION
-========================================= */
-
-gsap.utils.toArray(
-  ".showcase-card .preview-animated-logo"
-).forEach((logo) => {
-
-  const letters = logo.querySelectorAll(
-    ".animated-letter"
-  );
-
-  if (!letters.length) return;
-
-  repeatReveal(
-    logo,
-
-    letters,
-
-    {
-      xPercent: -100,
-      yPercent: 100,
-      opacity: 0,
-    },
-
-    {
-      xPercent: 0,
-      yPercent: 0,
-      opacity: 1,
-
-      duration: 0.65,
-      stagger: 0.06,
-    }
-  );
-
-});
-function AnimatedText({ text }) {
+function AnimatedText({ text, perLetter = false }) {
+  const words = text.split(" ");
+  let index = 0;
   return (
-    <span
-      className="animated-text"
-      aria-label={text}
-    >
-      {text.split(" ").map((word, wordIndex) => (
-
-        <span
-          className="animated-word"
-          key={wordIndex}
-          aria-hidden="true"
-        >
-
-          {Array.from(word).map((letter, letterIndex) => (
-
-            <span
-              className="letter-mask"
-              key={letterIndex}
-            >
-
-              <span className="animated-letter">
-                {letter}
-              </span>
-
+    <span className="animated-text" aria-label={text}>
+      {words.map((word, wordIndex) => (
+        <span className="animated-word" key={wordIndex} aria-hidden="true">
+          {perLetter ? Array.from(word).map((letter, letterIndex) => (
+            <span className="letter-mask" key={letterIndex}>
+              <span className="animated-letter" style={{ "--letter": index++ }}>{letter}</span>
             </span>
-
-          ))}
-
-          {wordIndex !== text.split(" ").length - 1 && (
-            <span className="animated-space">
-              &nbsp;
-            </span>
-          )}
-
+          )) : <span className="letter-mask">{word}</span>}
+          {wordIndex < words.length - 1 && <span className="animated-space">&nbsp;</span>}
         </span>
-
       ))}
     </span>
   );
 }
 
-/* =========================================
-   REPEATABLE NUMBER COUNTING ANIMATION
-========================================= */
-
-function AnimatedCounter({ value = 6 }) {
-
-  const counterRef = useRef(null);
-
+function AnimatedCounter({ value }) {
+  const counter = useRef(null);
   useEffect(() => {
-
-    const element = counterRef.current;
-
-    if (!element) return;
-
-    const counter = {
-      number: 0,
-    };
-
-    const formatNumber = (number) => {
-      return String(Math.floor(number)).padStart(2, "0");
-    };
-
-    // Accessibility support
-
-    if (
-      window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches
-    ) {
-      element.textContent = formatNumber(value);
-      return;
-    }
-
-    // Counting animation
-
-    const animation = gsap.fromTo(
-
-      counter,
-
-      {
-        number: 0,
-      },
-
-      {
-        number: value,
-
-        duration: 0.5,
-
-        ease: "none",
-
-        paused: true,
-
-        onUpdate: () => {
-
-          element.textContent =
-            formatNumber(counter.number);
-
-        },
-
-        onComplete: () => {
-
-          element.textContent =
-            formatNumber(value);
-
-        },
-
+    const node = counter.current;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (!("IntersectionObserver" in window) || reduced.matches) return;
+    let timer;
+    const observer = new IntersectionObserver(([entry]) => {
+      clearInterval(timer);
+      if (!entry.isIntersecting || reduced.matches) {
+        node.textContent = String(value).padStart(2, "0");
+        return;
       }
-
-    );
-
-    // Repeat when scrolling up or down
-
-    const trigger = ScrollTrigger.create({
-
-      trigger: element,
-
-      start: "top 90%",
-
-      end: "bottom 10%",
-
-      onEnter: () => {
-
-        animation.restart();
-
-      },
-
-      onEnterBack: () => {
-
-        animation.restart();
-
-      },
-
-      onLeave: () => {
-
-        animation.progress(1).pause();
-
-      },
-
-      onLeaveBack: () => {
-
-        animation.pause(0);
-
-      },
-
+      let count = 0;
+      node.textContent = "00";
+      timer = setInterval(() => {
+        count++;
+        node.textContent = String(count).padStart(2, "0");
+        if (count >= value) clearInterval(timer);
+      }, 420 / value);
     });
-
-    // Cleanup
-
+    observer.observe(node);
     return () => {
-
-      trigger.kill();
-
-      animation.kill();
-
+      observer.disconnect();
+      clearInterval(timer);
     };
-
   }, [value]);
 
   return (
-
     <div className="section-number">
-
-      <span
-        className="counting-number"
-        ref={counterRef}
-      >
-        00
-      </span>
-
-      <span className="counting-plus">
-        +
-      </span>
-
+      <span className="counting-number" ref={counter}>{String(value).padStart(2, "0")}</span>
+      <span className="counting-plus">+</span>
     </div>
-
   );
-
 }
-export default function Home() {
+
+export default function Home({ onLogin, notice, openLogin }) {
   const root = useRef(null);
-
-  const lenisRef = useRef(null);
-
   const [menuOpen, setMenuOpen] = useState(false);
-  const [isAuthOpen, setIsAuthOpen] = useState(false);
-
-  const [scrollProgress, setScrollProgress] = useState(0);
-
-  const scrollToTop = () => {
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(0, {
-        duration: 1.5,
-      });
-    } else {
-      window.scrollTo({
-        top: 0,
-        behavior: "auto",
-      });
-    }
-  };
-
-useEffect(() => {
-
-  /* =========================================
-     REDUCED MOTION CHECK
-  ========================================= */
-
-  const reduceMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
-  ).matches;
-
-
-  /* =========================================
-     DYNAMIC SCROLL PROGRESS
-  ========================================= */
-
-  const updateScrollProgress = () => {
-
-    const scrollTop = window.scrollY;
-
-    const scrollHeight =
-      document.documentElement.scrollHeight -
-      window.innerHeight;
-
-    const progress =
-      scrollHeight > 0
-        ? scrollTop / scrollHeight
-        : 0;
-
-    setScrollProgress(
-      Math.max(0, Math.min(1, progress))
-    );
-
-  };
-
-  window.addEventListener(
-    "scroll",
-    updateScrollProgress,
-    { passive: true }
-  );
-
-  window.addEventListener(
-    "resize",
-    updateScrollProgress
-  );
-
-  updateScrollProgress();
-
-
-  /* =========================================
-     REDUCED MOTION ACCESSIBILITY
-  ========================================= */
-
-  if (reduceMotion) {
-
-    return () => {
-
-      window.removeEventListener(
-        "scroll",
-        updateScrollProgress
-      );
-
-      window.removeEventListener(
-        "resize",
-        updateScrollProgress
-      );
-
-    };
-
-  }
-
-
-  /* =========================================
-     LENIS SMOOTH SCROLLING
-  ========================================= */
-
-  const lenis = new Lenis({
-
-    duration: 1.3,
-    smoothWheel: true,
-    anchors: true,
-
-  });
-
-  lenisRef.current = lenis;
-
-  const handleLenisScroll = () => {
-
-    ScrollTrigger.update();
-
-    updateScrollProgress();
-
-  };
-
-  lenis.on("scroll", handleLenisScroll);
-
-  const updateLenis = (time) => {
-
-    lenis.raf(time * 1000);
-
-  };
-
-  gsap.ticker.add(updateLenis);
-
-
-  /* =========================================
-     GSAP ANIMATION CONTEXT
-  ========================================= */
-
-  const context = gsap.context(() => {
-
-
-    /* =========================================
-       PRELOADER AND HERO ANIMATION
-    ========================================= */
-
-    const intro = gsap.timeline();
-
-    intro
-
-      .from(".loader-letter", {
-
-        x: -60,
-        opacity: 0,
-        duration: 0.5,
-        stagger: 0.07,
-        ease: "power3.out",
-
-      })
-
-      .to(".page-loader", {
-
-        xPercent: 100,
-        duration: 1,
-        ease: "power4.inOut",
-
-      })
-
-      .set(".page-loader", {
-
-        display: "none",
-
-      })
-
-      .from(".main-header", {
-
-        y: -30,
-        opacity: 0,
-        duration: 0.7,
-        ease: "power3.out",
-
-      })
-
-      .from(
-        ".hero-badge",
-
-        {
-          x: -70,
-          opacity: 0,
-          duration: 1,
-          ease: "power3.out",
-        },
-
-        "-=0.4"
-      )
-
-      .fromTo(
-  ".hero-scroll-heading .animated-letter",
-
-  {
-    xPercent: -100,
-    yPercent: 110,
-    opacity: 0,
-    rotate: 6,
-  },
-
-  {
-    xPercent: 0,
-    yPercent: 0,
-    opacity: 1,
-    rotate: 0,
-
-    duration: 0.9,
-    stagger: 0.035,
-
-    ease: "power4.out",
-  },
-
-  "-=0.6"
-)
-
-      .from(
-        ".hero-description",
-
-        {
-          x: -60,
-          opacity: 0,
-          duration: 1,
-          ease: "power3.out",
-        },
-
-        "-=0.9"
-      )
-
-      .from(
-        ".hero-actions",
-
-        {
-          x: -60,
-          opacity: 0,
-          duration: 0.9,
-          ease: "power3.out",
-        },
-
-        "-=0.7"
-      );
-
-
-/* =========================================
-   HERO SIDE CARDS SCROLL ANIMATION
-========================================= */
-
-const leftCard = root.current.querySelector(
-  ".hero-card-left"
-);
-
-const rightCard = root.current.querySelector(
-  ".hero-card-right"
-);
-
-if (leftCard && rightCard) {
-
-  // Initial card positions
-
-  gsap.set(leftCard, {
-    x: -450,
-    opacity: 0,
-  });
-
-  gsap.set(rightCard, {
-    x: 450,
-    opacity: 0,
-  });
-
-
-  // Initial entrance animation
-
-  const cardEntrance = gsap.timeline({
-    paused: true,
-  });
-
-  cardEntrance
-
-    .to(leftCard, {
-      x: 0,
-      opacity: 1,
-      duration: 1.8,
-      ease: "power4.out",
-    })
-
-    .to(
-      rightCard,
-      {
-        x: 0,
-        opacity: 1,
-        duration: 1.8,
-        ease: "power4.out",
-      },
-      "<"
-    );
-
-
-  // Scroll-controlled card movement
-
-  const cardScroll = gsap.timeline({
-
-    paused: true,
-
-    defaults: {
-      ease: "none",
-    },
-
-  });
-
-  cardScroll
-
-    .fromTo(
-      leftCard,
-      {
-        x: 0,
-        y: 0,
-        opacity: 1,
-        scale: 1,
-      },
-      {
-        x: -350,
-        y: 80,
-        opacity: 0,
-        scale: 0.85,
-        immediateRender: false,
-        duration: 1,
-      }
-    )
-
-    .fromTo(
-      rightCard,
-      {
-        x: 0,
-        y: 0,
-        opacity: 1,
-        scale: 1,
-      },
-      {
-        x: 350,
-        y: 80,
-        opacity: 0,
-        scale: 0.85,
-        immediateRender: false,
-        duration: 1,
-      },
-      "<"
-    );
-
-
-  // Connect scrolling with card movement
-
-  const heroCardTrigger = ScrollTrigger.create({
-
-    trigger: ".hero-section",
-
-    start: "top top",
-
-    end: "+=650",
-
-    onUpdate: (self) => {
-
-      cardEntrance.pause();
-      cardScroll.progress(self.progress);
-
-    },
-    onLeaveBack: () => {
-      cardEntrance.pause();
-      cardScroll.progress(0);
-    },
-  });
-  intro.call(() => {
-    if (heroCardTrigger.progress === 0) {
-      cardEntrance.restart();
-    } else {
-      cardScroll.progress(
-        heroCardTrigger.progress
-      );
-
-    }
-  });
-
-}
-    /* =========================================
-       COMMON REPEATABLE ANIMATION FUNCTION
-    ========================================= */
-
-    const repeatReveal = (
-      element,
-      targets,
-      fromValues,
-      toValues = {}
-    ) => {
-
-      if (!element || !targets) return;
-
-      const animation = gsap.fromTo(
-
-        targets,
-
-        fromValues,
-
-        {
-
-          ...toValues,
-
-          paused: true,
-
-          ease: "power4.out",
-
-          overwrite: "auto",
-
-        }
-
-      );
-
-      ScrollTrigger.create({
-
-        trigger: element,
-
-        start: "top 90%",
-
-        end: "bottom 10%",
-
-        onEnter: () => {
-          animation.restart();
-        },
-
-        onEnterBack: () => {
-          animation.restart();
-        },
-
-        onLeave: () => {
-          animation.progress(1).pause();
-        },
-
-        onLeaveBack: () => {
-          animation.progress(0).pause();
-        },
-
-      });
-
-    };
-
-
-    /* =========================================
-       LETTER BY LETTER HEADING ANIMATIONS
-    ========================================= */
-/* =========================================
-   REPEATABLE HERO TEXT ANIMATION
-========================================= */
-
-const heroHeading = root.current.querySelector(
-  ".hero-scroll-heading"
-);
-
-if (heroHeading) {
-
-  const heroLetters = heroHeading.querySelectorAll(
-    ".animated-letter"
-  );
-
-  ScrollTrigger.create({
-
-    trigger: heroHeading,
-
-    start: "top bottom",
-
-    end: "bottom top",
-
-    onEnterBack: () => {
-
-      if (intro.isActive()) return;
-
-      gsap.fromTo(
-
-        heroLetters,
-
-        {
-          xPercent: -100,
-          yPercent: 110,
-          opacity: 0,
-          rotate: 6,
-        },
-
-        {
-          xPercent: 0,
-          yPercent: 0,
-          opacity: 1,
-          rotate: 0,
-
-          duration: 0.9,
-          stagger: 0.035,
-
-          ease: "power4.out",
-
-          overwrite: "auto",
-        }
-
-      );
-
-    },
-
-  });
-
-}
-    gsap.utils.toArray(
-  ".scroll-heading:not(.premium-feature-heading .scroll-heading)"
-)
-      .forEach((heading) => {
-
-        const letters = heading.querySelectorAll(
-          ".animated-letter"
-        );
-
-        if (!letters.length) return;
-
-        repeatReveal(
-
-          heading,
-
-          letters,
-
-          {
-
-            yPercent: 110,
-            opacity: 0,
-            rotate: 5,
-
-          },
-
-          {
-
-            yPercent: 0,
-            opacity: 1,
-            rotate: 0,
-
-            duration: 0.85,
-            stagger: 0.025,
-
-          }
-
-        );
-
-      });
-
-
-    /* =========================================
-       SECTION LABEL ANIMATIONS
-    ========================================= */
-
-    gsap.utils.toArray(
-      ".section-caption:not(.premium-feature-heading .section-caption), .dsa-label"
-    ).forEach((element) => {
-
-      repeatReveal(
-
-        element,
-
-        element,
-
-        {
-
-          x: -60,
-          opacity: 0,
-
-        },
-
-        {
-
-          x: 0,
-          opacity: 1,
-          duration: 0.9,
-
-        }
-
-      );
-
-    });
-
-
-    /* =========================================
-       DESCRIPTION TEXT ANIMATIONS
-    ========================================= */
-
-    gsap.utils.toArray(
-
-      ".section-heading:not(.premium-feature-heading) p, "+
-      ".dsa-heading p, " +
-      ".learning-content p, " +
-      ".footer-content p"
-
-    ).forEach((paragraph) => {
-
-      repeatReveal(
-
-        paragraph,
-
-        paragraph,
-
-        {
-
-          y: 35,
-          opacity: 0,
-
-        },
-
-        {
-
-          y: 0,
-          opacity: 1,
-          duration: 1,
-
-        }
-
-      );
-
-    });
-
-
-    /* =========================================
-       PROGRAMMING LANGUAGE CARD ANIMATIONS
-    ========================================= */
-
-    gsap.utils.toArray(".showcase-card")
-      .forEach((card, index) => {
-
-        repeatReveal(
-
-          card,
-
-          card,
-
-          {
-
-            x: -80,
-            y: 35,
-            opacity: 0,
-            scale: 0.96,
-
-          },
-
-          {
-
-            x: 0,
-            y: 0,
-            opacity: 1,
-            scale: 1,
-
-            duration: 1.15,
-
-            delay: (index % 3) * 0.12,
-
-          }
-
-        );
-
-      });
-
-
-    /* =========================================
-       DSA ANIMATED ROW ENTRANCE
-    ========================================= */
-
-    gsap.utils.toArray(".dsa-marquee-row")
-      .forEach((row, index) => {
-
-        repeatReveal(
-
-          row,
-
-          row,
-
-          {
-
-            x: index % 2 === 0 ? -100 : 100,
-
-            opacity: 0,
-
-          },
-
-          {
-
-            x: 0,
-            opacity: 1,
-
-            duration: 1.2,
-
-            delay: index * 0.1,
-
-          }
-
-        );
-
-      });
-
-
-/* =========================================
-   PREMIUM FEATURE HEADING ANIMATION
-========================================= */
-
-const featureHeading = root.current.querySelector(
-  ".premium-feature-heading"
-);
-
-if (featureHeading) {
-
-  const featureLetters = featureHeading.querySelectorAll(
-    ".animated-letter"
-  );
-
-  const featureCaption = featureHeading.querySelector(
-    ".section-caption"
-  );
-
-  const featureDescription = featureHeading.querySelector(
-    "p"
-  );
-
-  const featureTimeline = gsap.timeline({
-
-    paused: true,
-
-    defaults: {
-      ease: "power4.out",
-      overwrite: "auto",
-    },
-
-  });
-
-  // Caption animation
-
-  featureTimeline.fromTo(
-
-    featureCaption,
-
-    {
-      x: -60,
-      opacity: 0,
-    },
-
-    {
-      x: 0,
-      opacity: 1,
-      duration: 0.8,
-    }
-
-  );
-
-  // Letter-by-letter animation
-
-  featureTimeline.fromTo(
-
-    featureLetters,
-
-    {
-      xPercent: -100,
-      yPercent: 100,
-      opacity: 0,
-      rotate: 8,
-    },
-
-    {
-      xPercent: 0,
-      yPercent: 0,
-      opacity: 1,
-      rotate: 0,
-      duration: 0.9,
-      stagger: 0.035,
-    },
-
-    "-=0.4"
-
-  );
-
-  // Description animation
-
-  featureTimeline.fromTo(
-
-    featureDescription,
-
-    {
-      y: 30,
-      opacity: 0,
-    },
-
-    {
-      y: 0,
-      opacity: 1,
-      duration: 0.8,
-    },
-
-    "-=0.4"
-
-  );
-
-  // Repeat animation on every viewport entry
-
-  ScrollTrigger.create({
-
-    trigger: featureHeading,
-
-    start: "top 90%",
-
-    end: "bottom 10%",
-
-    onEnter: () => {
-      featureTimeline.restart();
-    },
-
-    onEnterBack: () => {
-      featureTimeline.restart();
-    },
-
-    onLeave: () => {
-      featureTimeline.progress(1).pause();
-    },
-
-    onLeaveBack: () => {
-      featureTimeline.pause(0);
-    },
-
-  });
-
-}
-/* =========================================
-   PREMIUM FEATURE ENTRANCE ANIMATION
-========================================= */
-
-gsap.utils.toArray(".premium-feature-viewport")
-  .forEach((viewport) => {
-
-    repeatReveal(
-      viewport,
-      viewport,
-      {
-        x: -80,
-        opacity: 0,
-      },
-      {
-        x: 0,
-        opacity: 1,
-        duration: 1.2,
-      }
-    );
-
-  });
-
-    /* =========================================
-       LEARNING SECTION PREVIEW ANIMATION
-    ========================================= */
-
-    gsap.utils.toArray(".learning-preview")
-      .forEach((preview) => {
-
-        repeatReveal(
-
-          preview,
-
-          preview,
-
-          {
-
-            x: 100,
-            opacity: 0,
-            scale: 0.95,
-
-          },
-
-          {
-
-            x: 0,
-            opacity: 1,
-            scale: 1,
-
-            duration: 1.3,
-
-          }
-
-        );
-
-      });
-
-
-    /* =========================================
-       BUTTON ENTRANCE ANIMATIONS
-    ========================================= */
-
-    gsap.utils.toArray(
-
-      ".learning-section .primary-button, " +
-      ".main-footer .primary-button"
-
-    ).forEach((button) => {
-
-      repeatReveal(
-
-        button,
-
-        button,
-
-        {
-
-          x: -45,
-          opacity: 0,
-
-        },
-
-        {
-
-          x: 0,
-          opacity: 1,
-          duration: 0.9,
-
-        }
-
-      );
-
-    });
-
-
-    /* =========================================
-       FOOTER LOGO ANIMATION
-    ========================================= */
-
-/* =========================================
-   PREMIUM FOOTER ANIMATIONS
-========================================= */
-
-
-/* Footer eyebrow letter animation */
-
-gsap.utils.toArray(".footer-eyebrow")
-  .forEach((element) => {
-
-    const letters = element.querySelectorAll(
-      ".animated-letter"
-    );
-
-    if (!letters.length) return;
-
-    repeatReveal(
-
-      element,
-
-      letters,
-
-      {
-        xPercent: -100,
-        yPercent: 100,
-        opacity: 0,
-      },
-
-      {
-        xPercent: 0,
-        yPercent: 0,
-        opacity: 1,
-
-        duration: 0.8,
-        stagger: 0.025,
-      }
-
-    );
-
-  });
-
-
-/* =========================================
-   FOOTER DESCRIPTION ANIMATION
-========================================= */
-
-gsap.utils.toArray(".footer-description")
-  .forEach((paragraph) => {
-
-    repeatReveal(
-
-      paragraph,
-
-      paragraph,
-
-      {
-        y: 35,
-        opacity: 0,
-      },
-
-      {
-        y: 0,
-        opacity: 1,
-        duration: 1,
-      }
-
-    );
-
-  });
-
-
-/* =========================================
-   FOOTER CTA BUTTON ANIMATION
-========================================= */
-
-gsap.utils.toArray(".footer-start-button")
-  .forEach((button) => {
-
-    repeatReveal(
-
-      button,
-
-      button,
-
-      {
-        x: -50,
-        opacity: 0,
-        scale: 0.95,
-      },
-
-      {
-        x: 0,
-        opacity: 1,
-        scale: 1,
-        duration: 1,
-      }
-
-    );
-
-  });
-
-
-/* =========================================
-   FOOTER COLUMN STAGGERED ANIMATION
-========================================= */
-
-gsap.utils.toArray(".premium-footer-main")
-  .forEach((footerMain) => {
-
-    const columns = footerMain.querySelectorAll(
-      ".premium-footer-column"
-    );
-
-    if (!columns.length) return;
-
-    repeatReveal(
-
-      footerMain,
-
-      columns,
-
-      {
-        x: -65,
-        y: 25,
-        opacity: 0,
-      },
-
-      {
-        x: 0,
-        y: 0,
-        opacity: 1,
-
-        duration: 1.1,
-        stagger: 0.16,
-      }
-
-    );
-
-  });
-
-
-/* =========================================
-   LARGE CODEDEX BRAND LETTER ANIMATION
-========================================= */
-
-gsap.utils.toArray(".premium-footer-brand")
-  .forEach((brand) => {
-
-    const letters = brand.querySelectorAll(
-      ".animated-letter"
-    );
-
-    if (!letters.length) return;
-
-    repeatReveal(
-
-      brand,
-
-      letters,
-
-      {
-        yPercent: 120,
-        opacity: 0,
-        rotate: 8,
-      },
-
-      {
-        yPercent: 0,
-        opacity: 1,
-        rotate: 0,
-
-        duration: 1.4,
-        stagger: 0.09,
-      }
-
-    );
-
-  });
-
-
-/* =========================================
-   COPYRIGHT BAR ANIMATION
-========================================= */
-gsap.utils.toArray(".premium-footer-bottom")
-  .forEach((bottomBar) => {
-    repeatReveal(
-      bottomBar,
-      bottomBar.children,
-      {
-        y: 25,
-        opacity: 0,
-      },
-      {
-        y: 0,
-        opacity: 1,
-        duration: 0.8,
-        stagger: 0.12,
-      }
-    );
-  });
-  }, root);
-
-
-  /* =========================================
-     REFRESH SCROLL TRIGGER
-  ========================================= */
-
-  ScrollTrigger.refresh();
-
-  updateScrollProgress();
-
-
-  /* =========================================
-     CLEANUP FUNCTION
-  ========================================= */
-
-  return () => {
-
-    context.revert();
-
-    gsap.ticker.remove(updateLenis);
-
-    window.removeEventListener(
-      "scroll",
-      updateScrollProgress
-    );
-
-    window.removeEventListener(
-      "resize",
-      updateScrollProgress
-    );
-
-    lenis.off("scroll", handleLenisScroll);
-
-    lenis.destroy();
-
-    lenisRef.current = null;
-
-  };
-
-}, []);
-
+  const [isAuthOpen, setIsAuthOpen] = useState(openLogin);
+  const [intro] = useState(() => !openLogin && !window.location.hash && window.scrollY === 0);
+  useHomeMotion(root);
 
   return (
-    <main className="codedex-home" ref={root}>
+    <main className="codepulse-home" ref={root} data-intro={intro} data-auth-open={isAuthOpen}>
 
       {/* =====================================
           PRELOADER
@@ -1940,9 +621,9 @@ gsap.utils.toArray(".premium-footer-bottom")
 
       <div className="page-loader">
         <div className="loader-logo">
-          {"CODEDEX".split("").map((letter, index) => (
-            <span className="loader-letter" key={index}>
-              {letter}
+          {"CodePulse SRIT".split("").map((letter, index) => (
+            <span className="loader-letter" style={{ "--letter": index }} key={index}>
+              {letter === " " ? "\u00a0" : letter}
             </span>
           ))}
         </div>
@@ -1972,7 +653,7 @@ gsap.utils.toArray(".premium-footer-bottom")
 
           <a href="#home" className="brand-logo">
             <span className="brand-icon"></span>
-            CODEDEX
+            CodePulse SRIT
           </a>
 
           <button
@@ -2056,21 +737,21 @@ gsap.utils.toArray(".premium-footer-bottom")
           <h1 className="hero-title hero-scroll-heading">
 
             <span className="hero-text-row">
-              <AnimatedText text="Modern & Creative" />
+              <AnimatedText perLetter text="Modern & Creative" />
             </span>
 
             <span className="hero-text-row">
-              <AnimatedText text="Programming & Coding" />
+              <AnimatedText perLetter text="Programming & Coding" />
             </span>
 
             <span className="hero-text-row">
-              <AnimatedText text="Platform" />
+              <AnimatedText perLetter text="Platform" />
             </span>
 
           </h1>
 
           <p className="hero-description">
-            CodeDex offers you lots of interactive
+            CodePulse SRIT offers you lots of interactive
             programming challenges,
             <br className="desktop-break" />
             with which you can build your coding skills.
@@ -2349,7 +1030,7 @@ gsap.utils.toArray(".premium-footer-bottom")
 
      
 {/* =========================================
-    PREMIUM CODEDEX FOOTER
+    PREMIUM CodePulse SRIT FOOTER
 ========================================= */}
 
 <footer className="main-footer premium-footer" id="footer">
@@ -2437,7 +1118,7 @@ gsap.utils.toArray(".premium-footer-bottom")
           {"</>"}
         </span>
 
-        <AnimatedText text="CODEDEX" />
+        CodePulse SRIT
 
       </a>
 
@@ -2555,7 +1236,7 @@ gsap.utils.toArray(".premium-footer-bottom")
             className="premium-footer-brand"
             key={index}
           >
-            <AnimatedText text="CODEDEX." />
+            CodePulse SRIT
           </div>
 
         ))}
@@ -2576,7 +1257,7 @@ gsap.utils.toArray(".premium-footer-bottom")
   <div className="premium-footer-bottom">
 
     <p>
-      © {new Date().getFullYear()} CodeDex
+      © {new Date().getFullYear()} CodePulse SRIT
       All rights reserved.
     </p>
 
@@ -2597,15 +1278,15 @@ gsap.utils.toArray(".premium-footer-bottom")
   </div>
 
 </footer>
-<AuthModal
-  isOpen={isAuthOpen}
-  onClose={() => setIsAuthOpen(false)}
-/>
+{isAuthOpen && (
+  <AuthModal
+    onLogin={onLogin}
+    notice={notice}
+    onClose={() => setIsAuthOpen(false)}
+  />
+)}
 
-    <ScrollProgress
-  progress={scrollProgress}
-  onScrollTop={scrollToTop}
-/>
+      <ScrollProgress />
     </main>
   );
 }

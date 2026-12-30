@@ -1,3 +1,4 @@
+import QuickTools from "./tools/QuickTools";
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
 
@@ -302,6 +303,11 @@ const studentMenu = [
         icon: FiCode,
       },
       {
+        label: "AI Chatbot",
+        path: "/student/ai-chatbot",
+        icon: FiMessageSquare,
+      },
+      {
         label: "Learning Roadmap",
         path: "/student/learning-roadmap",
         icon: FiMap,
@@ -344,8 +350,8 @@ const studentMenu = [
 // COMMON SIDEBAR COMPONENT
 // ======================================================
 
-const Sidebar = ({ role, userName, onLogout }) => {
-  const [collapsed, setCollapsed] = useState(false);
+const Sidebar = ({ role, userName, userId, onLogout }) => {
+  const [collapsed, setCollapsed] = useState(() => window.matchMedia("(max-width: 767px)").matches);
 
   const currentRole = String(role || "").toLowerCase();
 
@@ -376,6 +382,9 @@ const Sidebar = ({ role, userName, onLogout }) => {
       <NavLink
         key={item.path}
         to={item.path}
+        onClick={() => {
+          if (window.matchMedia("(max-width: 767px)").matches) setCollapsed(true);
+        }}
         end
         title={collapsed ? item.label : undefined}
         aria-label={item.label}
@@ -464,13 +473,12 @@ const Sidebar = ({ role, userName, onLogout }) => {
             <div className="min-w-0">
               <h1
                 className="
-                  text-[22px] font-black
+                  text-[17px] font-black
                   tracking-tighter text-[#222222]
                   leading-none
                 "
               >
-                CODEDEX
-                <span className="text-[#AD4719]">.</span>
+                CodePulse SRIT
               </h1>
 
               <p
@@ -514,12 +522,23 @@ const Sidebar = ({ role, userName, onLogout }) => {
         </button>
       </div>
 
+      <QuickTools
+        key={currentRole + ":" + userId}
+        role={currentRole}
+        userId={userId}
+        collapsed={collapsed}
+        menu={menu}
+        onNavigate={() => {
+          if (window.matchMedia("(max-width: 767px)").matches) setCollapsed(true);
+        }}
+      />
+
       {/* ================= NAVIGATION ================= */}
 
       <nav
         aria-label={`${roleName} navigation`}
         className="
-          codedex-sidebar-scroll
+          codepulse-sidebar-scroll
           flex-1 min-h-0
           overflow-y-auto overflow-x-hidden
           px-3 py-3
@@ -599,7 +618,7 @@ const Sidebar = ({ role, userName, onLogout }) => {
         >
           <FiLogOut size={17} className="shrink-0" />
 
-          {!collapsed && <span>Logout</span>}
+          {!collapsed && <span>{onLogout ? "Logout" : "Signing out…"}</span>}
         </button>
       </div>
 
