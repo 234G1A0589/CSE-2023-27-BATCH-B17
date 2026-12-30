@@ -1,16 +1,14 @@
-# React + Vite
+# CodePulse SRIT frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Follow [the setup guide](../README_START_HERE.md) and keep Django running. Open the React app at http://localhost:5173/.
 
-Currently, two official plugins are available:
+- `src/Home.jsx`, `src/homeMotion.css` and `src/useHomeMotion.js` use native scrolling and CSS animations. The progress ring updates independently of React rendering. Moving rows pause off screen and resume near the viewport. The hero keeps its letter entrance. Other headings animate as a whole. Scroll-driven side cards use the browser's animation timeline where supported. The homepage no longer loads Lenis or GSAP.
+- `src/AuthModal.jsx` handles login, student registration and in-form feedback.
+- `src/api.js` handles server requests and tab-scoped tokens. `src/useSession.js` restores the account through `me/`.
+- `src/App.jsx` protects all three role layouts and redirects signed-in users to their own dashboards. The dashboard components load immediately. Other screens are loaded on demand.
+- `src/useDashboard.js` fetches overview data. Each dashboard lets users switch between the original sample content and their own overview. Demo users start with the sample view.
+- `src/tools/QuickTools.jsx` opens the sidebar panel with **Ctrl+K** or **Cmd+K**. Page search and pinning use the current role's navigation menu. Personal tasks and the focus timer use per-account browser storage in `src/tools/useTools.js`.
+- `src/admin/StudentAccounts.jsx` supports live student approvals. The sample roster remains independent.
+- `src/student/StudentChat.jsx` uses the optional chat endpoint. Configure the AI key only in the backend environment.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Run `npm.cmd run lint` and `npm.cmd run build` from this folder. See [verification](../TEST_RESULTS.md) for the optional browser tests.
