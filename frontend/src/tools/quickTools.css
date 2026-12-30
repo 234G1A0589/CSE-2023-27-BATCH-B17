@@ -1,0 +1,118 @@
+/* Scoped styles keep the portal and landing page untouched. */
+.qt-launcher {flex: none; padding: 14px 14px 1px}
+.qt-trigger {
+  width: 100%; min-height: 40px; display: flex; gap: 10px; align-items: center;
+  padding: 8px 11px; border: 1px solid #edddcf; border-radius: 12px; background: #fffaf6;
+  color: #98401a; font-size: 13px; font-weight: 600; transition: background .15s;
+}
+.qt-trigger:hover {background: #fff1e6}
+.qt-trigger.qt-small {justify-content: center; padding-inline: 0}
+.qt-trigger kbd, .qt-trigger b {
+  margin-left: auto; border-radius: 6px; padding: 2px 6px; background: white;
+  line-height: 1.4; font-family: inherit; font-size: 11px; font-weight: 600; color: #81533c;
+  border: 1px solid #edddcf; font-variant-numeric: tabular-nums;
+}
+.qt-trigger b {background: #ad4719; color: white; border-color: #ad4719}
+.qt-dialog {
+  margin: auto; padding: 0; border: 0; width: min(548px, calc(100vw - 28px));
+  max-width: none; max-height: calc(100dvh - 32px); overflow-y: auto;
+  border-radius: 22px; background: white; color: #292523; font-family: "Space Grotesk", sans-serif;
+  box-shadow: 0 24px 88px #2e140f38; overscroll-behavior: contain; color-scheme: light;
+}
+.qt-dialog::backdrop {background: rgb(31 22 16 / 36%); backdrop-filter: blur(4px)}
+.qt-body {padding: 23px 24px 17px; font-size: 14px}
+.qt-header, .qt-controls, .qt-tabs, .qt-page, .qt-presets, .qt-tasks-header, .qt-search, .qt-choice {
+  display: flex; align-items: center; gap: 12px;
+}
+.qt-header {margin-bottom: 19px}
+.qt-logo, .qt-icon, .qt-action {display: inline-grid; place-items: center; flex: none}
+.qt-logo {width: 42px; height: 42px; color: white; background: linear-gradient(135deg,#bd5624,#813211); border-radius: 13px}
+.qt-header h2 {font-size: 20px; letter-spacing: -.7px; line-height: 1.25; font-weight: 700}
+.qt-header p {text-transform: uppercase; letter-spacing: 1.6px; font-weight: 600; font-size: 10px; margin-top: 3px; color: #827876}
+.qt-header .qt-action {margin-left: auto}
+.qt-action {width: 34px; height: 34px; border-radius: 10px; color: #887f7c}
+.qt-action:hover, .qt-action[aria-pressed="true"] {color: #a8491c; background: #fff1e6}
+.qt-tabs {border-radius: 12px; background: #f6f5f4; padding: 4px; gap: 3px}
+.qt-tabs button {flex: 1; min-height: 37px; border-radius: 9px; font-size: 13px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center; gap: 7px; color: #67605e}
+.qt-tabs button[aria-pressed="true"] {background: white; color: #a34117; box-shadow: 0 1px 4px #2a100d19}
+.qt-tabs button span {min-width: 19px; border-radius: 99px; padding: 2px 5px; color: #a44217; background: #f9e2d3; font-size: 10px}
+.qt-dialog button:focus-visible, .qt-trigger:focus-visible {outline: 2px solid #bd5624; outline-offset: 1px}
+.qt-panel, .qt-edit, .qt-focus {margin-top: 18px}
+.qt-search, .qt-edit input, .qt-edit select {
+  height: 46px; padding: 0 13px; background: white; color: #4a443f; border-radius: 12px;
+  border: 1px solid #dedbd9; font-weight: 400; width: 100%; font-size: 14px;
+}
+.qt-search {gap: 10px}
+.qt-search svg {color: #766c66}
+.qt-search input {flex: 1; min-width: 0; outline: none; color: #222}
+.qt-dialog ::placeholder {color: #8b827d}
+.qt-search:focus-within, .qt-edit input:focus, .qt-edit select:focus {
+  border-color: #bb5b2e; box-shadow: 0 0 0 3px #fff2ea; outline: none;
+}
+.qt-list {max-height: clamp(130px, 38dvh, 306px); overflow-y: auto; overscroll-behavior: contain; margin: 12px -4px 0; padding: 2px 4px}
+.qt-label {color: #817773; font-size: 10px; text-transform: uppercase; font-weight: 700; letter-spacing: 1.5px; padding: 6px 8px}
+.qt-choice {padding: 1px 8px; gap: 4px; border-radius: 10px; color: #463d39}
+.qt-page {min-width: 0; text-align: left; flex: 1; min-height: 46px; font-size: 13px; font-weight: 500; border-radius: 8px}
+.qt-icon {height: 30px; width: 30px; background: #f7f6f5; color: #625b57; border-radius: 9px}
+.qt-selected {background: #fff5ed; color: #90380f}
+.qt-selected .qt-icon {background: #fbe3d3; color: #ad4719}
+.qt-arrow {margin-left: auto; flex-shrink: 0; visibility: hidden}
+.qt-selected .qt-arrow {visibility: visible}
+.qt-note {margin-top: 14px; padding-top: 14px; border-top: 1px solid #eeebe8; color: #766e69; font-size: 12px; line-height: 1.6}
+.qt-primary, .qt-secondary {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 39px; padding: 9px 15px;
+  border-radius: 10px; gap: 7px; font-size: 13px; font-weight: 600;
+}
+.qt-primary {background: #ad4719; color: white}
+.qt-primary:hover {background: #8d3715}
+.qt-secondary {border: 1px solid #e2dedb; background: white; color: #5e5650}
+.qt-secondary:hover {background: #faf7f4}
+.qt-primary:disabled {opacity: .5; cursor: default}
+.qt-tasks-header {justify-content: space-between; flex-wrap: wrap}
+.qt-tasks-header h3, .qt-edit h3 {font-size: 17px; font-weight: 700; letter-spacing: -.4px}
+.qt-tasks-header p {font-size: 12px; color: #746e6a; margin-top: 2px}
+.qt-progress {width: 100%; height: 5px; background: #f1efed; accent-color: #ad4719; margin: 12px 0 13px; border-radius: 6px; overflow: hidden; display: block}
+.qt-progress::-webkit-progress-bar {background: #f1efed}
+.qt-progress::-webkit-progress-value {background: #ad4719}
+.qt-presets {gap: 6px}
+.qt-presets button {padding: 6px 14px; border-radius: 50px; background: #f5f4f3; font-weight: 600; color: #706863; font-size: 12px}
+.qt-presets button[aria-pressed="true"] {color: #9f4017; background: #ffebdd}
+.qt-presets button:disabled {cursor: default}
+.qt-task {display: flex; align-items: flex-start; padding: 12px 0; border-top: 1px solid #f0eeec}
+.qt-task input {margin: 5px 12px 0 0; width: 17px; height: 17px; accent-color: #ad4719; cursor: pointer; flex-shrink: 0}
+.qt-task-body {min-width: 0; flex: 1; padding-top: 2px; overflow-wrap: anywhere}
+.qt-task-body strong {font-weight: 600}
+.qt-task-body div {display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: #766f6a; margin-top: 4px}
+.qt-task-body div span, .qt-task-body div button {display: inline-flex; align-items: center; gap: 5px}
+.qt-task-body div button {color: #a34117; text-align: left; font-weight: 600}
+.qt-task-body div button:hover {text-decoration: underline}
+.qt-task-body .qt-confirm {color: #a6321e; margin-top: 11px}
+.qt-edit {display: grid; gap: 15px}
+.qt-edit label {font-size: 13px; font-weight: 600}
+.qt-edit label span {font-size: 11px; color: #837a75; font-weight: 400; margin-left: 4px}
+.qt-edit input, .qt-edit select {display: block; margin-top: 5px; min-width: 0; box-sizing: border-box}
+.qt-edit label, .qt-edit .qt-controls {min-width: 0}
+.qt-empty {text-align: center; display: grid; place-items: center; align-content: center; gap: 7px; color: #756c66; font-size: 13px; padding: 44px 8px}
+.qt-empty strong {font-size: 16px; color: #37312d}
+.qt-empty svg {background: #fff1e8; color: #ac4619; width: 40px; height: 40px; padding: 8px; border-radius: 15px}
+.qt-focus {text-align: center}
+.qt-focus .qt-presets, .qt-focus .qt-controls {justify-content: center}
+.qt-dial {
+  margin: 20px auto; width: min(192px, 47vw); aspect-ratio: 1; position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.qt-dial svg {position: absolute; inset: 0; width: 100%; height: 100%}
+.qt-dial strong {font-size: clamp(32px, 10vw, 43px); letter-spacing: -1.6px; line-height: 1.3; font-weight: 700; font-variant-numeric: tabular-nums}
+.qt-dial span {font-size: 12px; color: #8a3b16; font-weight: 600}
+.qt-warning {color: #9b3313; margin-top: 9px; font-size: 12px}
+@media(max-width: 480px) {
+  .qt-body {padding: 17px 15px}
+  .qt-tabs button {gap: 5px; font-size: 12px}
+  .qt-tabs button svg {display: none}
+  .qt-controls {gap: 6px; flex-wrap: wrap}
+  .qt-primary, .qt-secondary {padding: 9px 11px; font-size: 12px}
+  .qt-presets button {padding: 7px 11px}
+  .qt-search input, .qt-edit input, .qt-edit select {font-size: 16px}
+  .qt-task input {margin-right: 7px}
+}
