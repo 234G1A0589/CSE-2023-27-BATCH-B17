@@ -1,3 +1,4 @@
+import useStudentStorage from "./useStudentStorage";
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -75,11 +76,10 @@ const practiceTopics = {
   DSA: "Searching and Sorting",
 };
 
-const storageKey = "codedex_student_2_preferred_role";
 
 // ================= HELPERS =================
 
-const readPreferredRole = () => {
+const readPreferredRole = (storageKey) => {
   try {
     const saved = localStorage.getItem(storageKey);
     return benchmarks.some(item => item.id === saved) ? saved : "BM002";
@@ -156,8 +156,9 @@ const ProgressBar = ({ label, value, color = "bg-[#AD4719]" }) => (
 // ================= MAIN COMPONENT =================
 
 export default function StudentPlacementReadiness() {
+  const storageKey = useStudentStorage("preferred_role");
   const navigate = useNavigate();
-  const [preferredRole, setPreferredRole] = useState(readPreferredRole);
+  const [preferredRole, setPreferredRole] = useState(() => readPreferredRole(storageKey));
   const [selectedRole, setSelectedRole] = useState(preferredRole);
   const [filter, setFilter] = useState("All");
 
@@ -372,7 +373,7 @@ export default function StudentPlacementReadiness() {
           </div>
         </div>
 
-        <div className="overflow-x-auto codedex-sidebar-scroll">
+        <div className="overflow-x-auto codepulse-sidebar-scroll">
           <table className="w-full whitespace-nowrap text-left text-sm">
             <thead className="border-b border-gray-200 text-xs text-gray-500">
               <tr>

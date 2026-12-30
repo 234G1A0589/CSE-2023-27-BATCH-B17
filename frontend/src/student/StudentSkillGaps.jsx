@@ -268,7 +268,7 @@ export default function StudentSkillGaps() {
 
     const link = document.createElement("a");
     link.href = url;
-    link.download = "CODEDEX_Student_Skill_Gaps.csv";
+    link.download = "CodePulse_SRIT_Student_Skill_Gaps.csv";
 
     document.body.appendChild(link);
     link.click();

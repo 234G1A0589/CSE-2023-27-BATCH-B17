@@ -1,6 +1,7 @@
+import useStudentStorage from "./useStudentStorage";
 
 import { useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, useOutletContext } from "react-router-dom";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
@@ -106,20 +107,20 @@ const ProgressBar = ({ label, value }) => (
 
 // ================= LOCAL SUBMISSIONS =================
 
-const getPendingSubmissions = () => {
+const getPendingSubmissions = (prefix, userId) => {
   const records = [];
 
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
 
-      if (key?.startsWith("codedex_student_2_submitted_")) {
+      if (key?.startsWith(`${prefix}submitted_`)) {
         try {
           const item = JSON.parse(localStorage.getItem(key));
 
           if (
             item?.assessmentId &&
-            item.studentId === 2 &&
+            item.studentId === userId &&
             !results.some(r => r.assessmentId === item.assessmentId)
           ) {
             records.push(item);
@@ -140,6 +141,8 @@ const getPendingSubmissions = () => {
 
 export default function AssessmentResults() {
   const navigate = useNavigate();
+  const user = useOutletContext();
+  const prefix = useStudentStorage();
   const location = useLocation();
 
   const [search, setSearch] = useState("");
@@ -148,7 +151,7 @@ export default function AssessmentResults() {
   const [sortBy, setSortBy] = useState("Latest");
   const [modalTab, setModalTab] = useState("Overview");
 
-  const [pendingSubmissions] = useState(getPendingSubmissions);
+  const [pendingSubmissions] = useState(() => getPendingSubmissions(prefix, user.id));
 
   const [selectedResult, setSelectedResult] = useState(() =>
     results.find(item =>
@@ -245,7 +248,7 @@ export default function AssessmentResults() {
 
     const link = document.createElement("a");
     link.href = url;
-    link.download = "CODEDEX_Assessment_Results.csv";
+    link.download = "CodePulse_SRIT_Assessment_Results.csv";
 
     document.body.appendChild(link);
     link.click();
@@ -434,7 +437,7 @@ export default function AssessmentResults() {
           </div>
         </div>
 
-        <div className="overflow-x-auto codedex-sidebar-scroll">
+        <div className="overflow-x-auto codepulse-sidebar-scroll">
           <table className="w-full whitespace-nowrap text-left text-sm">
             <thead className="border-b border-gray-200 text-xs text-gray-500">
               <tr>

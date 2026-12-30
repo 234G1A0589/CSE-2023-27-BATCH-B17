@@ -137,7 +137,6 @@ const [animatedScore, setAnimatedScore] = useState(0);
 const targetScore = average(filtered, "score");
 
 useEffect(() => {
-  setAnimatedScore(0);
 
   let frameId;
   const duration = 1200;
@@ -206,7 +205,7 @@ useEffect(() => {
     const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" }));
     const link = document.createElement("a");
     link.href = url;
-    link.download = "CODEDEX_Performance_History.csv";
+    link.download = "CodePulse_SRIT_Performance_History.csv";
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -374,7 +373,7 @@ useEffect(() => {
           </select>
         </div>
 
-        <div className="overflow-x-auto codedex-sidebar-scroll">
+        <div className="overflow-x-auto codepulse-sidebar-scroll">
           <table className="w-full whitespace-nowrap text-left text-sm">
             <thead className="border-b border-gray-200 text-xs text-gray-500">
               <tr>

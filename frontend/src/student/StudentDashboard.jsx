@@ -1,3 +1,5 @@
+import useDashboard from "../useDashboard";
+import OverviewStatus from "../OverviewStatus";
 
 import { useNavigate } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
@@ -24,7 +26,7 @@ import {
 
 // ================= DUMMY STUDENT =================
 
-const student = {
+const sampleStudent = {
   id: 2,
   fullName: "Sneha Reddy",
   rollNumber: "26CSE002",
@@ -320,16 +322,32 @@ const PerformanceChart = () => {
 const StudentDashboard = () => {
   const navigate = useNavigate();
 
-  const pending = student.assigned - student.completed;
-
-  const completionRate = Math.round(
-    student.completed / student.assigned * 100
-  );
+  const dashboard = useDashboard();
+  const { user, summary, sample } = dashboard;
+  const student = sample ? sampleStudent : {
+    fullName: user.full_name,
+    rollNumber: user.roll_number || user.email,
+    department: user.department_code,
+    year: user.year,
+    section: user.section_name,
+  };
+  const benchmark = summary?.readiness?.find(item => item.coverage > 0);
+  const figures = sample ? sampleStudent : {
+    assigned: summary?.assigned,
+    completed: summary?.completed,
+    averageScore: summary?.average_score,
+    skillScore: summary?.skill_score,
+    placementReadiness: benchmark?.readiness,
+  };
+  const pending = figures.assigned == null ? "—" : figures.assigned - figures.completed;
+  const completionRate = figures.assigned
+    ? Math.round(figures.completed / figures.assigned * 100) : 0;
+  const percent = value => value == null ? "—" : value + "%";
 
   const stats = [
     {
       label: "Assigned Assessments",
-      value: student.assigned,
+      value: figures.assigned ?? "—",
       icon: FiClipboard,
       color: "text-[#AD4719]",
       bg: "bg-[#FFF3EB]",
@@ -337,7 +355,7 @@ const StudentDashboard = () => {
     },
     {
       label: "Completed Assessments",
-      value: student.completed,
+      value: figures.completed ?? "—",
       icon: FiCheckCircle,
       color: "text-green-600",
       bg: "bg-green-50",
@@ -353,7 +371,7 @@ const StudentDashboard = () => {
     },
     {
       label: "Average Score",
-      value: `${student.averageScore}%`,
+      value: percent(figures.averageScore),
       icon: FiAward,
       color: "text-blue-600",
       bg: "bg-blue-50",
@@ -361,7 +379,7 @@ const StudentDashboard = () => {
     },
     {
       label: "Overall Skill Score",
-      value: `${student.skillScore}%`,
+      value: percent(figures.skillScore),
       icon: FiTarget,
       color: "text-purple-600",
       bg: "bg-purple-50",
@@ -369,7 +387,7 @@ const StudentDashboard = () => {
     },
     {
       label: "Placement Readiness",
-      value: `${student.placementReadiness}%`,
+      value: percent(figures.placementReadiness),
       icon: FiBriefcase,
       color: "text-orange-600",
       bg: "bg-orange-50",
@@ -435,12 +453,13 @@ const StudentDashboard = () => {
 
       {/* ================= BREADCRUMB ================= */}
 
-      <div className="mb-5 flex items-center gap-2 text-xs text-gray-500">
+      <div className="mb-5 flex flex-wrap items-center gap-2 text-xs text-gray-500">
         <span>Student</span>
         <FiChevronRight size={13} />
         <span className="font-medium text-[#AD4719]">
           Dashboard
         </span>
+        <OverviewStatus dashboard={dashboard} />
       </div>
 
       {/* ================= PAGE HEADER ================= */}
@@ -479,11 +498,11 @@ const StudentDashboard = () => {
 
           <div>
             <p className="text-xs font-semibold tracking-widest text-white/70">
-              CODEDEX STUDENT WORKSPACE
+              CodePulse SRIT STUDENT WORKSPACE
             </p>
 
-            <h2 className="mt-3 text-3xl font-bold">
-              Welcome back, {student.fullName.split(" ")[0]}!
+            <h2 className="mt-3 text-3xl font-bold [overflow-wrap:anywhere]">
+              Welcome back, {sample ? student.fullName.split(" ")[0] : student.fullName}!
             </h2>
 
             <p className="mt-3 max-w-xl text-sm leading-7 text-white/80">
@@ -514,8 +533,8 @@ const StudentDashboard = () => {
             </h3>
 
             <p className="mt-2 text-xs text-white/80">
-              {student.department} · Year {student.year}
-              {" · Section "}{student.section}
+              {[student.department, student.year && "Year " + student.year,
+                student.section && "Section " + student.section].filter(Boolean).join(" · ")}
             </p>
           </div>
 
@@ -523,6 +542,11 @@ const StudentDashboard = () => {
       </section>
 
       {/* ================= STATISTICS ================= */}
+      {!sample && summary && (
+        <p className="mb-4 text-xs text-gray-500">
+          Scores use published results. {benchmark ? "Readiness target · " + benchmark.role : "A dash means there are no results for that metric yet."}
+        </p>
+      )}
 
       <div className="mb-7 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
 
@@ -571,7 +595,7 @@ const StudentDashboard = () => {
               </h2>
 
               <p className="mt-1 text-xs text-gray-500">
-                Progress across completed assessments.
+                Progress across completed assessments.{!sample && " · Sample data"}
               </p>
             </div>
 
@@ -630,7 +654,7 @@ const StudentDashboard = () => {
               <p className="text-xs text-gray-500">Completed</p>
 
               <h3 className="mt-2 text-2xl font-bold text-green-600">
-                {student.completed}
+                {figures.completed ?? "—"}
               </h3>
             </div>
 
@@ -692,6 +716,7 @@ const StudentDashboard = () => {
       </section>
 
       {/* ================= UPCOMING ASSESSMENTS ================= */}
+      {!sample && <p className="mb-3 text-xs font-medium text-gray-500">Sample assessments, skills and recommendations</p>}
 
       <section className={`${panelStyle} mb-7`}>
 
@@ -941,12 +966,12 @@ const StudentDashboard = () => {
             </p>
 
             <h3 className="mt-2 text-lg font-bold text-gray-800">
-              {student.preferredRole}
+              {sampleStudent.preferredRole}
             </h3>
 
             <div className="my-5 flex items-center justify-between">
               <span className="text-4xl font-bold text-[#AD4719]">
-                {student.placementReadiness}%
+                {sampleStudent.placementReadiness}%
               </span>
 
               <span className="rounded-full bg-amber-100 px-4 py-2 text-xs font-semibold text-amber-700">
@@ -956,7 +981,7 @@ const StudentDashboard = () => {
 
             <ProgressBar
               label="Benchmark Achievement"
-              score={student.placementReadiness}
+              score={sampleStudent.placementReadiness}
             />
 
             <p className="mt-4 text-xs leading-6 text-gray-600">
@@ -1085,7 +1110,7 @@ const StudentDashboard = () => {
 
         </div>
 
-        <div className="overflow-x-auto codedex-sidebar-scroll">
+        <div className="overflow-x-auto codepulse-sidebar-scroll">
 
           <table className="w-full whitespace-nowrap text-left text-sm">
 
@@ -1220,7 +1245,7 @@ const StudentDashboard = () => {
 
       <p className="mt-6 flex items-center justify-center gap-2 text-xs text-gray-400">
         <FiActivity size={14} />
-        CODEDEX · Student Workspace · Demo Data
+        CodePulse SRIT · Student Workspace · Demo Data
       </p>
 
     </div>

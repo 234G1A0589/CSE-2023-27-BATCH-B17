@@ -1,3 +1,4 @@
+import useStudentStorage from "./useStudentStorage";
 
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -183,7 +184,7 @@ else:
     description: "Reverse the given string.",
     inputFormat: "A single string.",
     outputFormat: "Print the reversed string.",
-    cases: [["hello", "olleh"], ["codedex", "xed edoc".replace(" ", "")]],
+    cases: [["hello", "olleh"], ["codepulse", "eslupedoc"]],
     hint: "Use Python string slicing or a loop.",
     solution: `text = input()
 print(text[::-1])`,
@@ -351,9 +352,8 @@ const primaryButton =
 const secondaryButton =
   "flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-600 hover:bg-[#FFF3EB] hover:text-[#AD4719]";
 
-const storageKey = "codedex_student_2_practice_progress";
 
-const readProgress = () => {
+const readProgress = (storageKey) => {
   try {
     const data = JSON.parse(localStorage.getItem(storageKey) || "{}");
     return data && typeof data === "object" && !Array.isArray(data) ? data : {};
@@ -385,10 +385,11 @@ const Badge = ({ value }) => (
 // ================= MAIN COMPONENT =================
 
 export default function PracticeQuestions() {
+  const storageKey = useStudentStorage("practice_progress");
   const location = useLocation();
   const navigate = useNavigate();
 
-  const [progress, setProgress] = useState(readProgress);
+  const [progress, setProgress] = useState(() => readProgress(storageKey));
   const [search, setSearch] = useState("");
   const [topic, setTopic] = useState(location.state?.topic || "All");
   const [language, setLanguage] = useState("All");
@@ -453,7 +454,7 @@ export default function PracticeQuestions() {
     } catch {
       toast.warning("Browser storage is unavailable.");
     }
-  }, [progress]);
+  }, [progress, storageKey]);
 
   const openQuestion = q => {
     setSelected(q);
@@ -683,7 +684,7 @@ solution: question.solution,
           <p className="mt-1 text-xs text-gray-500">{filtered.length} available questions</p>
         </div>
 
-        <div className="overflow-x-auto codedex-sidebar-scroll">
+        <div className="overflow-x-auto codepulse-sidebar-scroll">
           <table className="w-full whitespace-nowrap text-left text-sm">
             <thead className="border-b border-gray-200 text-xs text-gray-500">
               <tr>
@@ -708,6 +709,8 @@ solution: question.solution,
                   <td className="px-5 py-4"><Badge value={q.difficulty} /></td>
                   <td className="px-5 py-4"><Badge value={getStatus(q)} /></td>
                   <td className="px-5 py-4">
+                  <div className="flex items-center gap-2">
+                  <button className={secondaryButton} onClick={() => openQuestion(q)}>Preview</button>
                   <button
                     onClick={() => openCodingPlatform(q)}
                     className={primaryButton}
@@ -715,6 +718,7 @@ solution: question.solution,
                     <FiCode size={16} />
                     Practice
                   </button>
+                  </div>
                   </td>
                 </tr>
               ))}

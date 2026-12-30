@@ -1,5 +1,6 @@
+import useStudentStorage from "./useStudentStorage";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useEffectEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -86,11 +87,10 @@ const secondary =
   "flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-600 hover:bg-[#FFF3EB] hover:text-[#AD4719] disabled:opacity-50";
 
 const starterCode = "# Write your solution here\n";
-const storageKey = "codedex_student_2_recovery_attempts";
 
 // ================= HELPERS =================
 
-const readAttempts = () => {
+const readAttempts = (storageKey) => {
   try {
     const data = JSON.parse(localStorage.getItem(storageKey) || "{}");
     return data && typeof data === "object" && !Array.isArray(data) ? data : {};
@@ -168,11 +168,12 @@ const Modal = ({ title, onClose, children, width = "max-w-[850px]" }) => (
 // ================= MAIN COMPONENT =================
 
 export default function StudentSkillRecovery() {
+  const storageKey = useStudentStorage("recovery_attempts");
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [attempts, setAttempts] = useState(readAttempts);
-  const [now, setNow] = useState(Date.now());
+  const [attempts, setAttempts] = useState(() => readAttempts(storageKey));
+  const [now, setNow] = useState(Date.now);
   const [filter, setFilter] = useState("All");
 
   const [selected, setSelected] = useState(() =>
@@ -289,7 +290,7 @@ export default function StudentSkillRecovery() {
 
   // Automatically submit expired attempts while this page is open.
 
-  useEffect(() => {
+  const checkForExpiredAttempt = useEffectEvent(() => {
     const expired = recoveries.find(item =>
       attempts[item.id] &&
       !attempts[item.id].submittedAt &&
@@ -299,6 +300,11 @@ export default function StudentSkillRecovery() {
     if (expired) {
       submitRecovery(expired, true);
     }
+  });
+
+  useEffect(() => {
+    const timer = setTimeout(checkForExpiredAttempt, 0);
+    return () => clearTimeout(timer);
   }, [now, attempts]);
 
   // ================= START RECOVERY =================
@@ -641,7 +647,7 @@ export default function StudentSkillRecovery() {
           </p>
         </div>
 
-        <div className="overflow-x-auto codedex-sidebar-scroll">
+        <div className="overflow-x-auto codepulse-sidebar-scroll">
           <table className="w-full whitespace-nowrap text-left text-sm">
             <thead className="border-b border-gray-200 text-xs text-gray-500">
               <tr>
@@ -994,7 +1000,7 @@ export default function StudentSkillRecovery() {
       )}
 
       <p className="mt-6 text-center text-xs text-gray-400">
-        CODEDEX · Skill Recovery · Demo Mode
+        CodePulse SRIT · Skill Recovery · Demo Mode
       </p>
 
     </div>

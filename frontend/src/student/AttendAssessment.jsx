@@ -1,6 +1,7 @@
+import useStudentStorage from "./useStudentStorage";
 
-import { useState, useEffect, useRef } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useState, useEffect, useEffectEvent, useRef } from "react";
+import { useLocation, useNavigate, useOutletContext } from "react-router-dom";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
@@ -434,6 +435,16 @@ const saveStorage = (key, value) => {
   }
 };
 
+// Event handlers must check the actual deadline even between countdown ticks.
+function hasExpired(deadline) {
+  return deadline !== null && Date.now() >= deadline;
+}
+
+function startAttempt(key) {
+  const startedAt = Date.now();
+  return saveStorage(key, { ...readStorage(key, {}), startedAt }) ? startedAt : null;
+}
+
 const isPositiveTimestamp = value =>
   Number.isFinite(value) && value > 0;
 
@@ -474,6 +485,8 @@ function CodingWorkspace({
   selectedQuestion,
 }) {
   const navigate = useNavigate();
+  const user = useOutletContext();
+  const prefix = useStudentStorage();
 
 const questions =
   isSelectedPractice && selectedQuestion
@@ -482,13 +495,13 @@ const questions =
 
   // ================= STORAGE KEYS =================
 const storageKey = isSelectedPractice
-  ? `codedex_student_2_practice_${assessment.id}`
+  ? `${prefix}practice_${assessment.id}`
   : isPracticeMode
-    ? "codedex_student_2_example_workspace"
-    : `codedex_student_2_attempt_${assessment.id}`;
+    ? `${prefix}example_workspace`
+    : `${prefix}attempt_${assessment.id}`;
 
   const submittedKey =
-    `codedex_student_2_submitted_${assessment.id}`;
+    `${prefix}submitted_${assessment.id}`;
 
   const [savedAttempt] = useState(() =>
     readStorage(storageKey, {})
@@ -517,7 +530,7 @@ const storageKey = isSelectedPractice
       ? null
       : startedAt + duration * 60 * 1000;
 
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(Date.now);
 
   // ================= QUESTION STATES =================
 
@@ -720,7 +733,7 @@ const locked =
     return (
       Boolean(document.fullscreenElement) &&
       !document.hidden &&
-      Date.now() < endTime &&
+      endTime !== null && !hasExpired(endTime) &&
       !securityActiveRef.current
     );
   };
@@ -764,10 +777,7 @@ const locked =
       resumePendingRef.current
     ) return;
 
-    if (
-      endTime !== null &&
-      Date.now() >= endTime
-    ) {
+    if (hasExpired(endTime)) {
       submitAssessment(true);
       return;
     }
@@ -792,14 +802,9 @@ const locked =
       }
 
       if (startedAt === null) {
-        const currentTime = Date.now();
+        const currentTime = startAttempt(storageKey);
 
-        const success = saveStorage(storageKey, {
-          ...readStorage(storageKey, {}),
-          startedAt: currentTime,
-        });
-
-        if (!success) {
+        if (currentTime === null) {
           toast.error("Unable to save assessment start time.");
           await exitFullscreen();
           return;
@@ -807,7 +812,7 @@ const locked =
 
         setStartedAt(currentTime);
         setNow(currentTime);
-      } else if (Date.now() >= endTime) {
+      } else if (hasExpired(endTime)) {
         submitAssessment(true);
         return;
       }
@@ -838,7 +843,7 @@ const locked =
       startedAt === null
     ) return;
 
-    if (!automatic && Date.now() >= endTime) {
+    if (!automatic && hasExpired(endTime)) {
       automatic = true;
     }
 
@@ -857,9 +862,9 @@ const locked =
     const submission = {
       assessmentId: assessment.id,
       assessmentTitle: assessment.title,
-      studentId: 2,
-      studentName: "Sneha Reddy",
-      rollNumber: "26CSE002",
+      studentId: user.id,
+      studentName: user.full_name,
+      rollNumber: user.roll_number,
 
       language:
         usedLanguages.length === 1
@@ -966,6 +971,7 @@ const locked =
 
   // ================= AUTOMATIC SUBMISSION =================
 
+  const submitExpired = useEffectEvent(() => submitAssessment(true));
   useEffect(() => {
     if (
       !isPracticeMode &&
@@ -975,9 +981,9 @@ const locked =
       !submitted &&
       !submittedRef.current
     ) {
-      submitAssessment(true);
+      const timer = setTimeout(submitExpired, 0);
+      return () => clearTimeout(timer);
     }
-
   }, [
     isPracticeMode,
     validAssessment,
@@ -989,6 +995,7 @@ const locked =
 
   // ================= AUTOSAVE =================
 
+  const persistDraft = useEffectEvent(() => saveProgress());
   useEffect(() => {
     if (!validAssessment || submitted) return;
 
@@ -996,16 +1003,13 @@ const locked =
       !isPracticeMode &&
       (
         startedAt === null ||
-        Date.now() >= endTime
+        hasExpired(endTime)
       )
     ) return;
 
-    const success = saveProgress();
-
-    setSaveStatus(
-      success ? "Autosaved" : "Save Failed"
-    );
-
+    const success = persistDraft();
+    const frame = requestAnimationFrame(() => setSaveStatus(success ? "Autosaved" : "Save Failed"));
+    return () => cancelAnimationFrame(frame);
   }, [
     codes,
     selectedLanguages,
@@ -1294,19 +1298,18 @@ const locked =
     window.addEventListener("focus", handleWindowFocus);
     window.addEventListener("beforeunload", handleBeforeUnload);
 
-    setIsFullscreen(Boolean(document.fullscreenElement));
-
-    if (
-      !document.fullscreenElement ||
-      document.hidden ||
-      !document.hasFocus()
-    ) {
-      setSecurityBlocked(true);
-    }
+    // Initial state is read at mount. Re-check after attaching the listeners.
+    const frame = requestAnimationFrame(() => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+      if (!document.fullscreenElement || document.hidden || !document.hasFocus()) {
+        setSecurityBlocked(true);
+      }
+    });
 
     // ================= CLEANUP EVENTS =================
 
     return () => {
+      cancelAnimationFrame(frame);
       documentEvents.forEach(
         ([event, handler, capture]) => {
           document.removeEventListener(
@@ -1488,9 +1491,7 @@ const toggleHint = (index) => {
   );
 };
 
-useEffect(() => {
-  setExpandedHints([]);
-}, [currentQuestion?.id]);
+
   // ================= QUESTION NAVIGATION =================
 
   const changeQuestion = index => {
@@ -1502,6 +1503,7 @@ useEffect(() => {
     ) return;
 
     setActiveIndex(index);
+    setExpandedHints([]);
     setSelectedTestCase(0);
     setExecutionResults([]);
     setCustomInput("");
@@ -1663,7 +1665,7 @@ setTerminalHeight(prev => {
   const handleExitAssessment = async () => {
     if (isPracticeMode) return;
 
-    if (Date.now() >= endTime) {
+    if (hasExpired(endTime)) {
       submitAssessment(true);
       return;
     }
@@ -1932,7 +1934,7 @@ setTerminalHeight(prev => {
 
             <div>
               <h1 className="text-xl font-bold tracking-wide text-[#AD4719]">
-                CODEDEX
+                CodePulse SRIT
               </h1>
 
               <p className="text-xs text-gray-500">
@@ -2199,7 +2201,7 @@ setTerminalHeight(prev => {
 
           {/* QUESTION CONTENT */}
 
-          <div className="min-h-0 flex-1 space-y-6 overflow-y-auto codedex-sidebar-scroll p-5">
+          <div className="min-h-0 flex-1 space-y-6 overflow-y-auto codepulse-sidebar-scroll p-5">
 
             <div>
 
@@ -2559,7 +2561,7 @@ setTerminalHeight(prev => {
                     }
                   }}
                   onKeyDown={handleEditorKeyDown}
-                  className="min-h-0 w-full flex-1 resize-none overflow-auto bg-gray-50 p-4 font-mono text-sm leading-7 text-gray-800 outline-none codedex-sidebar-scroll"
+                  className="min-h-0 w-full flex-1 resize-none overflow-auto bg-gray-50 p-4 font-mono text-sm leading-7 text-gray-800 outline-none codepulse-sidebar-scroll"
                 />
 
               </div>
@@ -2675,7 +2677,7 @@ setTerminalHeight(prev => {
 
             </div>
 
-            <div className="min-h-0 flex-1 overflow-y-auto codedex-sidebar-scroll p-4">
+            <div className="min-h-0 flex-1 overflow-y-auto codepulse-sidebar-scroll p-4">
 
               {/* ================= TEST CASES ================= */}
 
@@ -2827,7 +2829,7 @@ setTerminalHeight(prev => {
 
           <>
             <span>
-              CODEDEX · Example Questions
+              CodePulse SRIT · Example Questions
             </span>
 
             <span>

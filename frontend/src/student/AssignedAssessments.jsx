@@ -1,3 +1,4 @@
+import useStudentStorage from "./useStudentStorage";
 
 import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -123,12 +124,12 @@ const secondaryButton = `
 
 // ================= HELPER FUNCTIONS =================
 
-const getStatus = (assessment) => {
+const getStatus = (assessment, prefix) => {
   if (assessment.submitted) return "Completed";
 
   try {
     const submitted = localStorage.getItem(
-      `codedex_student_2_submitted_${assessment.id}`
+      `${prefix}submitted_${assessment.id}`
     );
 
     if (submitted) {
@@ -137,7 +138,7 @@ const getStatus = (assessment) => {
 
     const attempt = JSON.parse(
       localStorage.getItem(
-        `codedex_student_2_attempt_${assessment.id}`
+        `${prefix}attempt_${assessment.id}`
       ) || "{}"
     );
 
@@ -178,6 +179,7 @@ const Badge = ({ value }) => (
 // ================= MAIN COMPONENT =================
 
 export default function AssignedAssessments() {
+  const prefix = useStudentStorage();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -201,7 +203,7 @@ export default function AssignedAssessments() {
 
   const assessments = initialAssessments.map((item) => ({
     ...item,
-    status: getStatus(item),
+    status: getStatus(item, prefix),
   }));
 
   const countStatus = (status) =>
@@ -279,7 +281,7 @@ export default function AssignedAssessments() {
   const attendAssessment = async () => {
     if (!selectedAssessment || starting) return;
 
-    if (getStatus(selectedAssessment) === "Completed") {
+    if (getStatus(selectedAssessment, prefix) === "Completed") {
       toast.warning("Assessment already completed.");
       return;
     }
@@ -302,7 +304,7 @@ export default function AssignedAssessments() {
 
       // Prevent reopening a completed assessment.
 
-      if (getStatus(selectedAssessment) === "Completed") {
+      if (getStatus(selectedAssessment, prefix) === "Completed") {
         if (document.fullscreenElement) {
           await document.exitFullscreen();
         }
@@ -314,7 +316,7 @@ export default function AssignedAssessments() {
       // Retrieve the previously saved attempt.
 
       const storageKey =
-        `codedex_student_2_attempt_${selectedAssessment.id}`;
+        `${prefix}attempt_${selectedAssessment.id}`;
 
       const savedAttempt = JSON.parse(
         localStorage.getItem(storageKey) || "{}"
@@ -352,7 +354,7 @@ export default function AssignedAssessments() {
         },
       });
 
-    } catch (error) {
+    } catch {
       if (document.fullscreenElement) {
         await document.exitFullscreen().catch(() => {});
       }
@@ -366,7 +368,7 @@ export default function AssignedAssessments() {
   };
 
   const selectedStatus = selectedAssessment
-    ? getStatus(selectedAssessment)
+    ? getStatus(selectedAssessment, prefix)
     : null;
 
   // ================= PAGE UI =================
@@ -485,7 +487,7 @@ export default function AssignedAssessments() {
 
         {/* STATUS TABS */}
 
-        <div className="mt-5 flex gap-2 overflow-x-auto codedex-sidebar-scroll">
+        <div className="mt-5 flex gap-2 overflow-x-auto codepulse-sidebar-scroll">
 
           {[
             "All",

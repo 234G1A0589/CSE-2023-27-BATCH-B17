@@ -1,10 +1,11 @@
+import useStudentStorage from "./useStudentStorage";
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import {
-  FiBookOpen, FiTarget, FiCheckCircle, FiClock,
+  FiBookOpen, FiTarget, FiCheckCircle,
   FiChevronRight, FiArrowRight, FiCode, FiMap,
   FiRefreshCw, FiX, FiInfo, FiTrendingUp,
 } from "react-icons/fi";
@@ -108,13 +109,12 @@ const roadmap = [
   },
 ];
 
-const storageKey = "codedex_student_2_roadmap";
 
 const defaultCompleted = [
   "T01", "T02", "T03", "T04", "T05", "T06", "T07",
 ];
 
-const readProgress = () => {
+const readProgress = (storageKey) => {
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
     return Array.isArray(saved) ? saved : defaultCompleted;
@@ -135,8 +135,9 @@ const ProgressBar = ({ value }) => (
 );
 
 export default function LearningRoadmap() {
+  const storageKey = useStudentStorage("roadmap");
   const navigate = useNavigate();
-  const [completed, setCompleted] = useState(readProgress);
+  const [completed, setCompleted] = useState(() => readProgress(storageKey));
   const [filter, setFilter] = useState("All");
   const [resetModal, setResetModal] = useState(false);
 

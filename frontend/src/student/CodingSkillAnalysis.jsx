@@ -5,10 +5,10 @@ import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 import {
-  FiCode, FiTarget, FiTrendingUp, FiAward,
+  FiCode, FiTarget, FiAward,
   FiAlertTriangle, FiChevronRight, FiArrowRight,
   FiBookOpen, FiSearch, FiEye, FiX,
-  FiCheckCircle, FiActivity, FiDownload, FiInfo,
+  FiActivity, FiDownload, FiInfo,
 } from "react-icons/fi";
 
 // ================= DUMMY LANGUAGE SKILLS =================
@@ -233,7 +233,7 @@ export default function CodingSkillAnalysis() {
 
     const link = document.createElement("a");
     link.href = url;
-    link.download = "CODEDEX_Coding_Skill_Analysis.csv";
+    link.download = "CodePulse_SRIT_Coding_Skill_Analysis.csv";
 
     document.body.appendChild(link);
     link.click();
@@ -521,7 +521,7 @@ export default function CodingSkillAnalysis() {
           </div>
         </div>
 
-        <div className="overflow-x-auto codedex-sidebar-scroll">
+        <div className="overflow-x-auto codepulse-sidebar-scroll">
           <table className="w-full whitespace-nowrap text-left text-sm">
 
             <thead className="border-b border-gray-200 text-xs text-gray-500">

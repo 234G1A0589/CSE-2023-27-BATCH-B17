@@ -1,3 +1,4 @@
+import { useOutletContext } from "react-router-dom";
 
 import { useState, useRef } from "react";
 import { ToastContainer, toast } from "react-toastify";
@@ -11,7 +12,7 @@ import {
 
 // ================= DUMMY STUDENT PROFILE =================
 
-const initialProfile = {
+const sampleProfile = {
   fullName: "Sneha Reddy",
   rollNumber: "26CSE002",
   email: "sneha@example.com",
@@ -46,6 +47,18 @@ const Field = ({ label, value, onChange, disabled, type = "text" }) => (
 );
 
 export default function StudentProfile() {
+  const user = useOutletContext();
+  const initialProfile = {
+    ...sampleProfile,
+    lastLogin: user.signed_in_at ? new Date(user.signed_in_at).toLocaleString("en-IN") : "—",
+    fullName: user.full_name,
+    email: user.email,
+    rollNumber: user.roll_number,
+    department: user.department_name || "Unassigned",
+    year: user.year || "—",
+    section: user.section_name || "—",
+    registeredAt: new Date(user.date_joined).toLocaleDateString("en-GB"),
+  };
   const [profile, setProfile] = useState(initialProfile);
   const [form, setForm] = useState(initialProfile);
   const [editing, setEditing] = useState(false);
@@ -173,7 +186,7 @@ export default function StudentProfile() {
       <section className="mb-7 overflow-hidden rounded-2xl border border-gray-200">
         <div className="relative h-32 overflow-hidden bg-gradient-to-r from-[#AD4719] via-[#913A15] to-[#382219] p-6 text-white">
           <div className="absolute -right-12 -top-24 h-64 w-64 rounded-full border-[35px] border-white/5" />
-          <h2 className="font-bold tracking-widest">CODEDEX</h2>
+          <h2 className="font-bold tracking-widest">CodePulse SRIT</h2>
           <p className="mt-2 text-xs text-white/70">Student Workspace</p>
         </div>
 
@@ -202,7 +215,7 @@ export default function StudentProfile() {
                 <h2 className="text-2xl font-bold">{profile.fullName}</h2>
                 <p className="mt-1 text-sm text-gray-500">{profile.rollNumber}</p>
                 <p className="mt-1 text-xs text-gray-500">
-                  CSE · Year {profile.year} · Section {profile.section}
+                  {user.department_code || "Unassigned"} · Year {profile.year} · Section {profile.section}
                 </p>
               </div>
             </div>

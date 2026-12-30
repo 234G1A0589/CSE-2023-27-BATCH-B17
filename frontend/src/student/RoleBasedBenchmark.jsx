@@ -1,3 +1,4 @@
+import useStudentStorage from "./useStudentStorage";
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -53,9 +54,8 @@ const benchmarks = [
   },
 ];
 
-const storageKey = "codedex_student_2_preferred_role";
 
-const readRole = () => {
+const readRole = (storageKey) => {
   try {
     const saved = localStorage.getItem(storageKey);
     return benchmarks.some(item => item.id === saved) ? saved : "BM002";
@@ -90,7 +90,6 @@ const analyzeRole = role => {
 
 const panel = "rounded-xl border border-gray-200 bg-white p-5";
 const primary = "flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#AD4719] px-4 py-3 text-sm font-semibold text-white hover:bg-[#913A15]";
-const secondary = "flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-gray-200 px-4 py-2.5 text-sm text-gray-600 hover:bg-[#FFF3EB] hover:text-[#AD4719]";
 
 const Badge = ({ value }) => (
   <span className={`inline-flex rounded-full px-3 py-1.5 text-xs font-medium ${
@@ -109,8 +108,9 @@ const Bar = ({ value, color = "bg-[#AD4719]" }) => (
 // ================= MAIN COMPONENT =================
 
 export default function RoleBasedBenchmark() {
+  const storageKey = useStudentStorage("preferred_role");
   const navigate = useNavigate();
-  const [preferred, setPreferred] = useState(readRole);
+  const [preferred, setPreferred] = useState(() => readRole(storageKey));
   const [selected, setSelected] = useState(preferred);
   const [filter, setFilter] = useState("All");
 
@@ -270,7 +270,7 @@ export default function RoleBasedBenchmark() {
           </div>
         </div>
 
-        <div className="overflow-x-auto codedex-sidebar-scroll">
+        <div className="overflow-x-auto codepulse-sidebar-scroll">
           <table className="w-full whitespace-nowrap text-left text-sm">
             <thead className="border-b border-gray-200 text-xs text-gray-500">
               <tr>
@@ -315,7 +315,7 @@ export default function RoleBasedBenchmark() {
             Compare minimum skill requirements across career roles.
           </p>
         </div>
-        <div className="overflow-x-auto codedex-sidebar-scroll">
+        <div className="overflow-x-auto codepulse-sidebar-scroll">
           <table className="w-full whitespace-nowrap text-left text-sm">
             <thead className="border-b border-gray-200 text-xs text-gray-500">
               <tr>
