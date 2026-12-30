@@ -112,8 +112,8 @@ const initialQuestions = [
       },
       {
         id: 2,
-        input: "codedex",
-        output: "xed edoc".replace(" ", ""),
+        input: "codepulse",
+        output: "eslupedoc",
         explanation: "Print the characters in reverse order.",
       },
     ],

@@ -741,7 +741,7 @@ const FacultyReports = () => {
 
     link.href = url;
     link.download =
-      `CODEDEX_${activeReport.title.replace(/\s+/g, "_")}.csv`;
+      `CodePulse_SRIT_${activeReport.title.replace(/\s+/g, "_")}.csv`;
 
     document.body.appendChild(link);
     link.click();
@@ -916,7 +916,7 @@ const FacultyReports = () => {
       <body>
 
         <div class="header">
-          <h1>CODEDEX</h1>
+          <h1>CodePulse SRIT</h1>
           <h2>${escapeHTML(activeReport.title)}</h2>
 
           <div class="meta">
@@ -944,7 +944,7 @@ const FacultyReports = () => {
 
         <div class="footer">
           Total Records: ${filteredRecords.length}<br>
-          CODEDEX — Coding Assessment and Skill Development Platform<br>
+          CodePulse SRIT — Coding Assessment and Skill Development Platform<br>
           Demonstration Report — Sample Data
         </div>
 
@@ -1336,7 +1336,7 @@ const FacultyReports = () => {
           </div>
         </div>
 
-        <div className="overflow-x-auto codedex-sidebar-scroll">
+        <div className="overflow-x-auto codepulse-sidebar-scroll">
           <table className="w-full whitespace-nowrap text-left text-sm">
 
             <thead className="border-b border-gray-200 bg-white">

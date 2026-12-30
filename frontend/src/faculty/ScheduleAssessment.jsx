@@ -1277,7 +1277,7 @@ const ScheduleAssessment = () => {
 
         {/* ================= TABLE CONTENT ================= */}
 
-        <div className="overflow-x-auto codedex-sidebar-scroll">
+        <div className="overflow-x-auto codepulse-sidebar-scroll">
 
           <table className="w-full whitespace-nowrap text-left text-sm">
 

@@ -1,7 +1,9 @@
+import useDashboard from "../useDashboard";
+import OverviewStatus from "../OverviewStatus";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { ToastContainer, toast } from "react-toastify";
+import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 import {
@@ -29,7 +31,7 @@ import {
 
 // ================= DUMMY FACULTY =================
 
-const faculty = {
+const sampleFaculty = {
   id: "FAC001",
   fullName: "Ramesh Kumar",
   department: "Computer Science and Engineering",
@@ -41,6 +43,7 @@ const faculty = {
 const statistics = [
   {
     title: "Assigned Students",
+    metric: "assigned_students",
     value: 118,
     description: "Across 2 sections",
     icon: FiUsers,
@@ -50,6 +53,7 @@ const statistics = [
   },
   {
     title: "Total Assessments",
+    metric: "assessments",
     value: 8,
     description: "Created assessments",
     icon: FiClipboard,
@@ -59,6 +63,7 @@ const statistics = [
   },
   {
     title: "Question Bank",
+    metric: "questions",
     value: 45,
     description: "AI and manual questions",
     icon: FiCode,
@@ -68,6 +73,7 @@ const statistics = [
   },
   {
     title: "Total Submissions",
+    metric: "submissions",
     value: 107,
     description: "Received coding solutions",
     icon: FiFileText,
@@ -77,6 +83,7 @@ const statistics = [
   },
   {
     title: "Pending Evaluations",
+    metric: "pending_evaluations",
     value: 12,
     description: "Requires evaluation",
     icon: FiClock,
@@ -86,6 +93,7 @@ const statistics = [
   },
   {
     title: "Average Performance",
+    metric: "average_score",
     value: "74%",
     description: "Overall student performance",
     icon: FiTrendingUp,
@@ -334,12 +342,6 @@ const executionStyles = {
 
 // ================= COMMON STYLES =================
 
-const primaryButton = `
-  flex cursor-pointer items-center justify-center
-  gap-2 rounded-lg bg-[#AD4719]
-  px-5 py-3 text-sm font-semibold text-white
-  transition-all hover:bg-[#913A15]
-`;
 
 const secondaryButton = `
   flex cursor-pointer items-center justify-center
@@ -362,28 +364,23 @@ const FacultyDashboard = () => {
   const [performancePeriod, setPerformancePeriod] =
     useState("Weekly");
 
-  const [refreshing, setRefreshing] =
-    useState(false);
+  const dashboard = useDashboard();
+  const { user, summary, sample, loading: refreshing, refresh: handleRefresh } = dashboard;
+  const faculty = sample ? sampleFaculty : {
+    fullName: user.full_name,
+    designation: "Faculty",
+    department: user.department_name || user.email,
+  };
+
+  function metricValue(item) {
+    if (sample) return item.value;
+    const value = summary?.[item.metric];
+    if (value == null) return "—";
+    return item.metric === "average_score" ? value + "%" : value;
+  }
 
   const [submissionFilter, setSubmissionFilter] =
     useState("All");
-
-  // ================= REFRESH DASHBOARD =================
-
-  const handleRefresh = () => {
-
-    setRefreshing(true);
-
-    setTimeout(() => {
-
-      setRefreshing(false);
-
-      toast.info(
-        "Demo dashboard refreshed. Live data integration is pending."
-      );
-
-    }, 700);
-  };
 
   // ================= FILTER SUBMISSIONS =================
 
@@ -436,7 +433,7 @@ const FacultyDashboard = () => {
 
       {/* ================= BREADCRUMB ================= */}
 
-      <div className="mb-5 flex items-center gap-2 text-xs text-gray-500">
+      <div className="mb-5 flex flex-wrap items-center gap-2 text-xs text-gray-500">
 
         <span>Faculty</span>
 
@@ -445,6 +442,7 @@ const FacultyDashboard = () => {
         <span className="font-medium text-[#AD4719]">
           Dashboard
         </span>
+        <OverviewStatus dashboard={dashboard} />
 
       </div>
 
@@ -510,7 +508,7 @@ const FacultyDashboard = () => {
 
               <FiBookOpen size={14} />
 
-              CODEDEX Faculty Workspace
+              CodePulse SRIT Faculty Workspace
 
             </div>
 
@@ -650,11 +648,14 @@ const FacultyDashboard = () => {
               </p>
 
               <h3 className="mt-2 text-3xl font-bold text-gray-800">
-                {item.value}
+                {metricValue(item)}
               </h3>
 
               <p className="mt-2 text-xs text-gray-400">
-                {item.description}
+                {!sample && item.metric === "assigned_students"
+                  ? (summary ? "Across " + summary.sections + (summary.sections === 1 ? " section" : " sections") : "Assigned to your assessments")
+                  : !sample && item.metric === "average_score" && summary?.average_score == null
+                  ? "No graded submissions yet" : item.description}
               </p>
 
             </button>
@@ -733,6 +734,7 @@ const FacultyDashboard = () => {
       </section>
 
       {/* ================= PERFORMANCE CHARTS ================= */}
+      {!sample && <p className="mb-3 text-xs font-medium text-gray-500">Sample analytics, schedules and submissions</p>}
 
       <div className="mb-7 grid grid-cols-1 gap-5 xl:grid-cols-[1.5fr_1fr]">
 
@@ -1788,7 +1790,7 @@ const FacultyDashboard = () => {
             className="text-[#AD4719]"
           />
 
-          CODEDEX Faculty Workspace
+          CodePulse SRIT Faculty Workspace
 
         </div>
 

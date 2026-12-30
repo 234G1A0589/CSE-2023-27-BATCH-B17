@@ -359,8 +359,9 @@ const CodeEvaluation = () => {
   const [activeTab, setActiveTab] =
     useState("All");
 
-  const [selectedSubmissionId, setSelectedSubmissionId] =
-    useState(null);
+  const [selectedSubmissionId, setSelectedSubmissionId] = useState(() =>
+    initialSubmissions.find(item => item.id === location.state?.submissionId)?.id ?? null
+  );
 
   const [modalTab, setModalTab] =
     useState("Overview");
@@ -399,26 +400,7 @@ const CodeEvaluation = () => {
 
   }, []);
 
-  // ================= NAVIGATION FROM SUBMISSIONS =================
 
-  useEffect(() => {
-
-    const submissionId =
-      location.state?.submissionId;
-
-    if (
-      submissionId &&
-      initialSubmissions.some(
-        (item) => item.id === submissionId
-      )
-    ) {
-
-      setSelectedSubmissionId(submissionId);
-
-      setModalTab("Overview");
-    }
-
-  }, [location.state]);
 
   // ================= COMMON STYLES =================
 
@@ -1440,7 +1422,7 @@ const CodeEvaluation = () => {
 
           {/* ================= TABS ================= */}
 
-          <div className="mt-5 flex gap-2 overflow-x-auto codedex-sidebar-scroll">
+          <div className="mt-5 flex gap-2 overflow-x-auto codepulse-sidebar-scroll">
 
             {[
               {
@@ -1609,7 +1591,7 @@ const CodeEvaluation = () => {
 
         {/* ================= TABLE CONTENT ================= */}
 
-        <div className="overflow-x-auto codedex-sidebar-scroll">
+        <div className="overflow-x-auto codepulse-sidebar-scroll">
 
           <table className="w-full whitespace-nowrap text-left text-sm">
 

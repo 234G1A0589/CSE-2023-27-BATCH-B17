@@ -697,7 +697,7 @@ const PlacementBenchmarks = () => {
     const link = document.createElement("a");
 
     link.href = url;
-    link.download = "CODEDEX_Placement_Benchmarks.csv";
+    link.download = "CodePulse_SRIT_Placement_Benchmarks.csv";
 
     document.body.appendChild(link);
     link.click();
@@ -946,7 +946,7 @@ const PlacementBenchmarks = () => {
           </div>
         </div>
 
-        <div className="overflow-x-auto codedex-sidebar-scroll">
+        <div className="overflow-x-auto codepulse-sidebar-scroll">
           <table className="w-full whitespace-nowrap text-left text-sm">
             <thead className="border-b border-gray-200">
               <tr className="text-xs text-gray-500">
@@ -1107,7 +1107,7 @@ const PlacementBenchmarks = () => {
           </p>
         </div>
 
-        <div className="overflow-x-auto codedex-sidebar-scroll">
+        <div className="overflow-x-auto codepulse-sidebar-scroll">
           <table className="w-full whitespace-nowrap text-left text-sm">
             <thead className="border-b border-gray-200">
               <tr className="text-xs text-gray-500">

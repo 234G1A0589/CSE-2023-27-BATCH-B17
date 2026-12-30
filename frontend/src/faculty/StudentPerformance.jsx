@@ -1253,7 +1253,7 @@ const StudentPerformance = () => {
     link.href = url;
 
     link.download =
-      "CODEDEX_Student_Performance_Report.csv";
+      "CodePulse_SRIT_Student_Performance_Report.csv";
 
     document.body.appendChild(link);
 
@@ -1895,7 +1895,7 @@ const StudentPerformance = () => {
 
         {/* ================= TABLE CONTENT ================= */}
 
-        <div className="overflow-x-auto codedex-sidebar-scroll">
+        <div className="overflow-x-auto codepulse-sidebar-scroll">
 
           <table className="w-full whitespace-nowrap text-left text-sm">
 

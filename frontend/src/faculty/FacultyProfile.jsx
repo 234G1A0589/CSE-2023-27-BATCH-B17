@@ -1,3 +1,4 @@
+import { useOutletContext } from "react-router-dom";
 
 import { useState, useRef, useEffect } from "react";
 import { ToastContainer, toast } from "react-toastify";
@@ -30,7 +31,7 @@ import {
 
 // ================= DUMMY FACULTY PROFILE =================
 
-const initialProfile = {
+const sampleProfile = {
   facultyId: "FAC001",
   fullName: "Ramesh Kumar",
   email: "ramesh@example.com",
@@ -170,6 +171,16 @@ const PasswordField = ({
 // ================= MAIN COMPONENT =================
 
 const FacultyProfile = () => {
+  const user = useOutletContext();
+  const initialProfile = {
+    ...sampleProfile,
+    lastLogin: user.signed_in_at ? new Date(user.signed_in_at).toLocaleString("en-IN") : "—",
+    fullName: user.full_name,
+    email: user.email,
+    facultyId: String(user.id),
+    department: user.department_code || "Unassigned",
+    createdAt: new Date(user.date_joined).toLocaleDateString("en-GB"),
+  };
   const [profile, setProfile] = useState(initialProfile);
   const [form, setForm] = useState(initialProfile);
   const [isEditing, setIsEditing] = useState(false);
@@ -495,7 +506,7 @@ const FacultyProfile = () => {
 
           <div className="absolute left-6 top-6">
             <p className="text-sm font-semibold tracking-widest text-white">
-              CODEDEX
+              CodePulse SRIT
             </p>
 
             <p className="mt-2 text-xs text-white/70">
@@ -625,7 +636,7 @@ const FacultyProfile = () => {
 
       {/* ================= PROFILE TABS ================= */}
 
-      <div className="mb-7 flex gap-3 overflow-x-auto codedex-sidebar-scroll border-b border-gray-200">
+      <div className="mb-7 flex gap-3 overflow-x-auto codepulse-sidebar-scroll border-b border-gray-200">
 
         {tabs.map((tab) => {
           const Icon = tab.icon;

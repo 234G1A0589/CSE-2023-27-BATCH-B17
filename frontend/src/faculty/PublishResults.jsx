@@ -10,7 +10,6 @@ import {
   FiClipboard,
   FiUsers,
   FiCheckCircle,
-  FiXCircle,
   FiClock,
   FiSearch,
   FiEye,
@@ -1329,7 +1328,7 @@ const PublishResults = () => {
     link.href = url;
 
     link.download =
-      "CODEDEX_Student_Results.csv";
+      "CodePulse_SRIT_Student_Results.csv";
 
     document.body.appendChild(link);
 
@@ -1961,7 +1960,7 @@ const PublishResults = () => {
 
           {/* ================= STATUS TABS ================= */}
 
-          <div className="mt-5 flex gap-2 overflow-x-auto codedex-sidebar-scroll">
+          <div className="mt-5 flex gap-2 overflow-x-auto codepulse-sidebar-scroll">
 
             {[
               {
@@ -2149,7 +2148,7 @@ const PublishResults = () => {
 
         {/* ================= TABLE CONTENT ================= */}
 
-        <div className="overflow-x-auto codedex-sidebar-scroll">
+        <div className="overflow-x-auto codepulse-sidebar-scroll">
 
           <table className="w-full whitespace-nowrap text-left text-sm">
 

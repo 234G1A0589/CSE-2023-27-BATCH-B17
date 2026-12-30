@@ -274,8 +274,8 @@ const questionTemplates = [
       },
       {
         id: 2,
-        input: "codedex",
-        output: "xed edoc".replace(" ", ""),
+        input: "codepulse",
+        output: "eslupedoc",
         explanation: "The characters are printed in reverse order.",
       },
     ],

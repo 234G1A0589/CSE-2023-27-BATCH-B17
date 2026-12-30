@@ -20,7 +20,6 @@ import {
   FiInfo,
   FiArrowRight,
   FiBookOpen,
-  FiBarChart2,
 } from "react-icons/fi";
 
 // ================= DUMMY ERROR RECORDS =================
@@ -605,7 +604,7 @@ const ErrorPatterns = () => {
     const link = document.createElement("a");
 
     link.href = url;
-    link.download = "CODEDEX_Error_Patterns_Report.csv";
+    link.download = "CodePulse_SRIT_Error_Patterns_Report.csv";
 
     document.body.appendChild(link);
     link.click();
@@ -1202,7 +1201,7 @@ const ErrorPatterns = () => {
 
         {/* ================= TABLE ================= */}
 
-        <div className="overflow-x-auto codedex-sidebar-scroll">
+        <div className="overflow-x-auto codepulse-sidebar-scroll">
 
           <table className="w-full whitespace-nowrap text-left text-sm">
 

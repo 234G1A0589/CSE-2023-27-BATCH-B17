@@ -717,8 +717,9 @@ const AICodeAnalysis = () => {
   const [activeTab, setActiveTab] =
     useState("All");
 
-  const [selectedSubmissionId, setSelectedSubmissionId] =
-    useState(null);
+  const [selectedSubmissionId, setSelectedSubmissionId] = useState(() =>
+    initialSubmissions.find(item => item.id === location.state?.submissionId)?.id ?? null
+  );
 
   const [modalTab, setModalTab] =
     useState("Overview");
@@ -764,26 +765,7 @@ const AICodeAnalysis = () => {
 
   }, []);
 
-  // ================= NAVIGATION FROM CODE EVALUATION =================
 
-  useEffect(() => {
-
-    const submissionId =
-      location.state?.submissionId;
-
-    if (
-      submissionId &&
-      initialSubmissions.some(
-        (item) => item.id === submissionId
-      )
-    ) {
-
-      setSelectedSubmissionId(submissionId);
-
-      setModalTab("Overview");
-    }
-
-  }, [location.state]);
 
   // ================= DERIVED DATA =================
 
@@ -1937,7 +1919,7 @@ const AICodeAnalysis = () => {
 
           {/* ================= STATUS TABS ================= */}
 
-          <div className="mt-5 flex gap-2 overflow-x-auto codedex-sidebar-scroll">
+          <div className="mt-5 flex gap-2 overflow-x-auto codepulse-sidebar-scroll">
 
             {[
               {
@@ -2089,7 +2071,7 @@ const AICodeAnalysis = () => {
 
         {/* ================= TABLE CONTENT ================= */}
 
-        <div className="overflow-x-auto codedex-sidebar-scroll">
+        <div className="overflow-x-auto codepulse-sidebar-scroll">
 
           <table className="w-full whitespace-nowrap text-left text-sm">
 

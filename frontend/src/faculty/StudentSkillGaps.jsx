@@ -858,7 +858,7 @@ const StudentSkillGaps = () => {
     link.href = url;
 
     link.download =
-      "CODEDEX_Student_Skill_Gaps.csv";
+      "CodePulse_SRIT_Student_Skill_Gaps.csv";
 
     document.body.appendChild(link);
 
@@ -1509,7 +1509,7 @@ const StudentSkillGaps = () => {
 
         {/* ================= TABLE CONTENT ================= */}
 
-        <div className="overflow-x-auto codedex-sidebar-scroll">
+        <div className="overflow-x-auto codepulse-sidebar-scroll">
 
           <table className="w-full whitespace-nowrap text-left text-sm">
 
