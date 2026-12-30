@@ -1,146 +1,87 @@
+import { login, register } from "./api";
 import { useState, useEffect, useRef } from "react";
+import { FiX, FiEye, FiEyeOff } from "react-icons/fi";
 
-import {
-  FiX,
-  FiEye,
-  FiEyeOff,
-  FiCheck,
-  FiShield,
-} from "react-icons/fi";
+const emptyForm = { rollNumber: "", email: "", password: "", terms: false };
 
-const AuthModal = ({ isOpen, onClose }) => {
-  const [isLogin, setIsLogin] = useState(false);
+const AuthModal = ({ onLogin, onClose, notice }) => {
+  const [isLogin, setIsLogin] = useState(true);
   const [role, setRole] = useState("Student");
   const [showPassword, setShowPassword] = useState(false);
+  const [formData, setFormData] = useState(emptyForm);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState(notice);
+  const [busy, setBusy] = useState(false);
+  const request = useRef(null);
 
-  // Human Verification States
-  const [isVerifying, setIsVerifying] = useState(false);
-  const [isVerified, setIsVerified] = useState(false);
-
-  const verificationTimer = useRef(null);
-
-  const [formData, setFormData] = useState({
-    rollNumber: "",
-    email: "",
-    password: "",
-    terms: false,
-  });
-
-  // Reset Human Verification
-  const resetVerification = () => {
-    clearTimeout(verificationTimer.current);
-    setIsVerifying(false);
-    setIsVerified(false);
-  };
-
-  // Reset Modal
   useEffect(() => {
-    if (isOpen) {
-      setIsLogin(false);
-      setRole("Student");
-      setShowPassword(false);
-
-      resetVerification();
-
-      setFormData({
-        rollNumber: "",
-        email: "",
-        password: "",
-        terms: false,
-      });
-    }
-
-    return () => {
-      clearTimeout(verificationTimer.current);
-    };
-  }, [isOpen]);
-
-  // Close Modal Using Escape Key
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleEscape = (e) => {
-      if (e.key === "Escape") {
-        onClose();
-      }
-    };
-
     const previousOverflow = document.body.style.overflow;
-
     document.body.style.overflow = "hidden";
-
-    document.addEventListener("keydown", handleEscape);
-
     return () => {
       document.body.style.overflow = previousOverflow;
-
-      document.removeEventListener("keydown", handleEscape);
+      request.current?.abort();
     };
-  }, [isOpen, onClose]);
+  }, []);
 
-  // Handle Input Fields
-  const handleChange = (e) => {
-    const { name, value, checked, type } = e.target;
+  useEffect(() => {
+    const handleEscape = (event) => {
+      if (event.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", handleEscape);
+    return () => document.removeEventListener("keydown", handleEscape);
+  }, [onClose]);
 
+  const handleChange = (event) => {
+    const { name, value, checked, type } = event.target;
+    setError("");
     setFormData((prev) => ({
       ...prev,
       [name]: type === "checkbox" ? checked : value,
     }));
   };
 
-  // Switch Registration and Login
   const toggleForm = () => {
-    setIsLogin((prev) => !prev);
+    setIsLogin(!isLogin);
     setRole("Student");
     setShowPassword(false);
-
-    resetVerification();
-
-    setFormData({
-      rollNumber: "",
-      email: "",
-      password: "",
-      terms: false,
-    });
+    setFormData({ ...emptyForm, email: formData.email });
+    setMessage("");
+    setError("");
   };
 
-  // Handle Role Selection
   const handleRoleChange = (selectedRole) => {
-    if (selectedRole === role) return;
-
     setRole(selectedRole);
-    resetVerification();
+    setMessage("");
+    setError("");
   };
 
-  // Human Verification Animation
-  const handleVerification = () => {
-    if (isVerifying || isVerified) return;
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    if (request.current) return;
+    const controller = new AbortController();
+    request.current = controller;
+    setBusy(true);
+    setError("");
+    setMessage("");
 
-    setIsVerifying(true);
-
-    verificationTimer.current = setTimeout(() => {
-      setIsVerifying(false);
-      setIsVerified(true);
-    }, 1600);
-  };
-
-  // Handle Form Submission
-  const handleSubmit = (e) => {
-    e.preventDefault();
-
-    if (isLogin && !isVerified) {
-      alert("Please complete human verification.");
-      return;
+    try {
+      if (isLogin) {
+        const user = await login(formData.email, formData.password, role, controller.signal);
+        onLogin(user);
+      } else {
+        await register(formData, controller.signal);
+        toggleForm();
+        setMessage("Registration submitted. You can log in after an administrator approves your account.");
+      }
+    } catch (err) {
+      if (!controller.signal.aborted) setError(err.message);
+    } finally {
+      request.current = null;
+      if (!controller.signal.aborted) setBusy(false);
     }
-
-    // Backend API integration will be added here.
-
-    alert("Authentication API is not connected yet.");
   };
 
-  if (!isOpen) return null;
-
- const inputStyle = `
+  const inputStyle = `
   auth-input w-full rounded-xl border border-white/20
   bg-transparent px-4 py-3 text-sm text-white
   placeholder:text-white/40 outline-none
@@ -160,7 +101,7 @@ const AuthModal = ({ isOpen, onClose }) => {
         aria-labelledby="auth-title"
         onClick={(e) => e.stopPropagation()}
         className="relative w-full max-w-[440px]
-                   max-h-[95vh] overflow-y-auto
+                   max-h-[95vh] overflow-y-auto overscroll-contain
                    rounded-[24px] border border-white/20
                    p-7 sm:p-9 text-white shadow-2xl"
         style={{
@@ -180,10 +121,10 @@ const AuthModal = ({ isOpen, onClose }) => {
           <FiX size={24} />
         </button>
 
-        {/* CODEDEX Logo */}
+        {/* CodePulse SRIT Logo */}
 
         <h1 className="text-center text-3xl font-black tracking-tighter">
-          CODEDEX<span className="text-orange-300"></span>
+          CodePulse SRIT<span className="text-orange-300"></span>
         </h1>
 
         <div className="my-6 h-px bg-white/15" />
@@ -199,8 +140,8 @@ const AuthModal = ({ isOpen, onClose }) => {
 
         <p className="mt-2 text-center text-sm text-white/65">
           {isLogin
-            ? "Select your role to continue to CODEDEX."
-            : "Start your programming journey with CODEDEX."}
+            ? "Select your role to continue to CodePulse SRIT."
+            : "Start your programming journey with CodePulse SRIT."}
         </p>
 
         {/* Role Selection */}
@@ -215,6 +156,7 @@ const AuthModal = ({ isOpen, onClose }) => {
                 key={item}
                 type="button"
                 onClick={() => handleRoleChange(item)}
+                disabled={busy}
                 aria-pressed={role === item}
                 className={`flex-1 rounded-lg py-2.5 text-sm
                   font-medium transition-all duration-300
@@ -240,7 +182,7 @@ const AuthModal = ({ isOpen, onClose }) => {
 
         {/* Authentication Form */}
 
-        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+        <form onSubmit={handleSubmit} aria-busy={busy} className="mt-5 space-y-4">
 
           {/* Roll Number - Registration Only */}
 
@@ -257,6 +199,8 @@ const AuthModal = ({ isOpen, onClose }) => {
                 id="rollNumber"
                 type="text"
                 name="rollNumber"
+                maxLength={30}
+                disabled={busy}
                 value={formData.rollNumber}
                 onChange={handleChange}
                 placeholder="Enter your roll number"
@@ -280,6 +224,8 @@ const AuthModal = ({ isOpen, onClose }) => {
               id="email"
               type="email"
               name="email"
+              autoComplete="username"
+              disabled={busy}
               value={formData.email}
               onChange={handleChange}
               placeholder="Enter your email address"
@@ -303,6 +249,8 @@ const AuthModal = ({ isOpen, onClose }) => {
                 id="password"
                 type={showPassword ? "text" : "password"}
                 name="password"
+                autoComplete={isLogin ? "current-password" : "new-password"}
+                disabled={busy}
                 value={formData.password}
                 onChange={handleChange}
                 placeholder="Enter your password"
@@ -329,114 +277,6 @@ const AuthModal = ({ isOpen, onClose }) => {
             </div>
           </div>
 
-          {/* Human Verification - Login Only */}
-
-          {isLogin && (
-            <button
-              type="button"
-              onClick={handleVerification}
-              disabled={isVerifying || isVerified}
-              className={`flex w-full items-center gap-3
-                rounded-xl border p-4 text-left
-                transition-all duration-300
-                ${
-                  isVerified
-                    ? "border-green-500/50 bg-green-950/40"
-                    : "border-white/20 bg-[#161616] hover:border-white/40"
-                }
-                ${
-                  isVerifying
-                    ? "cursor-wait"
-                    : isVerified
-                    ? "cursor-default"
-                    : "cursor-pointer"
-                }`}
-            >
-              {/* Verification Checkbox */}
-
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center">
-
-                {isVerifying ? (
-                  // Loading Spinner
-
-                  <div
-                    className="h-7 w-7 animate-spin rounded-full
-                               border-[3px] border-white/20
-                               border-t-orange-400"
-                  />
-                ) : isVerified ? (
-                  // Green Success Tick
-
-                  <div
-                    className="flex h-7 w-7 items-center justify-center
-                               rounded-full bg-green-500 text-white
-                               shadow-lg shadow-green-500/20"
-                  >
-                    <FiCheck size={20} strokeWidth={3} />
-                  </div>
-                ) : (
-                  // Default Checkbox
-
-                  <div
-                    className="h-6 w-6 rounded-[4px]
-                               border-2 border-white/50"
-                  />
-                )}
-              </div>
-
-              {/* Verification Status */}
-
-              <div className="flex-1" aria-live="polite">
-                <p
-                  className={`text-sm font-medium
-                    ${
-                      isVerified
-                        ? "text-green-400"
-                        : "text-white"
-                    }`}
-                >
-                  {isVerifying
-                    ? "Verifying..."
-                    : isVerified
-                    ? "Verification successful"
-                    : "Verify you are human"}
-                </p>
-
-                <p className="mt-1 text-[10px] text-white/40">
-                  {isVerifying
-                    ? "Checking verification..."
-                    : isVerified
-                    ? "Demo verification completed"
-                    : "Security verification"}
-                </p>
-              </div>
-
-              {/* Security Icon */}
-
-              <div className="flex shrink-0 flex-col items-center">
-                <FiShield
-                  size={28}
-                  className={
-                    isVerified
-                      ? "text-green-400"
-                      : "text-orange-300"
-                  }
-                />
-
-                <span
-                  className="mt-1 text-[8px] font-semibold
-                             tracking-wide text-white/50"
-                >
-                  CODEDEX
-                </span>
-
-                <span className="text-[7px] text-white/40">
-                  SECURITY
-                </span>
-              </div>
-            </button>
-          )}
-
           {/* Terms and Conditions - Registration Only */}
 
           {!isLogin && (
@@ -447,6 +287,7 @@ const AuthModal = ({ isOpen, onClose }) => {
               <input
                 type="checkbox"
                 name="terms"
+                disabled={busy}
                 checked={formData.terms}
                 onChange={handleChange}
                 className="h-4 w-4 accent-[#AD4719]"
@@ -457,11 +298,22 @@ const AuthModal = ({ isOpen, onClose }) => {
             </label>
           )}
 
+          {error && (
+            <p role="alert" className="rounded-xl border border-red-200/30 bg-red-950/40 px-4 py-3 text-sm leading-5 text-red-100">
+              {error}
+            </p>
+          )}
+          {message && (
+            <p role="status" className="rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-sm leading-5 text-orange-100">
+              {message}
+            </p>
+          )}
+
           {/* Submit Button */}
 
           <button
             type="submit"
-            disabled={isLogin && !isVerified}
+            disabled={busy}
             className="flex w-full items-center justify-center
                        gap-2 rounded-xl bg-white py-3.5
                        text-sm font-bold text-[#131313]
@@ -472,7 +324,8 @@ const AuthModal = ({ isOpen, onClose }) => {
                        disabled:hover:bg-white
                        disabled:active:scale-100"
           >
-            {isLogin ? `Login as ${role}` : "Create Account"}
+            {busy ? (isLogin ? "Signing in…" : "Creating account…") :
+              isLogin ? `Login as ${role}` : "Create Account"}
           </button>
         </form>
 
@@ -485,6 +338,7 @@ const AuthModal = ({ isOpen, onClose }) => {
 
           <button
             type="button"
+            disabled={busy}
             onClick={toggleForm}
             className="ml-2 font-semibold text-orange-300
                        hover:text-orange-200 hover:underline"
